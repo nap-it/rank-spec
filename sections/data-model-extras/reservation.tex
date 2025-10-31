@@ -1,0 +1,154 @@
+\subsection{The Reservation Structure} \label{dm:reservation}
+
+This is a crucial structure for the Rank protocol. This structure represents both a pre-reservation or a reservation depending on its state, as well as a set of resources allocated and a given priority.
+
+Figure~\ref{fig:data-model-reservation-main} depicts the class diagram for the concept of \dmreservation{}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.65\linewidth]{sections/data-model-extras/figs/reservation-main.png}
+    \caption{The class diagram for the \dmreservation{} structure.}
+    \label{fig:data-model-reservation-main}
+\end{figure}
+
+A \dmreservation{} data structure represents the intention or marking of a reservation under the Rank’s execution scope. A \dmreservation{} is characterized by a list of requirements $R$ and a priority $p$ as defined earlier in this documentation. In this class, these two arguments are mapped into the following attributes:
+
+\begin{enumerate}
+    \item \texttt{priority}, a byte representing the priority $p$.   
+    \item \texttt{capabilities}, a \dmrequestingcapabilities{} structure representing the list of requirements $R$.
+\end{enumerate}
+
+Note that the priority $p$ despite being represented in a 8-bits variable, is not considered to receive all values from [0-255], as the priority field in Rank’s \ac{ear} and \ac{mar} message headers have a length of 3-bits, over which only values in the [0-7] range are accepted. If any other value is inserted, then unexpected behavior should occur or be considered.
+
+Reservations should be cross-compared so that methods as \enquote{can $R$ be performed with priority $p$?} are easily answered with a simple comparison between $\left(R,p\right)$ and the equiparable items in the resources and in the performant node’s current capabilities. For this reason the reservation must be equipped with a comparison function such as the \texttt{operator<()}.
+
+The \dmreservation{} also have a state inherent to its nature, as neatly the \dmreservation{} can assume a strict identity of the \dmreservationstate{} value of \texttt{RESERVED} as a marked and already-considered-by-all reservation, or \texttt{PRE\_RESERVED} value, as a yet-to-confirm reservation. 
+
+\begin{table}
+\caption{Rank's \texttt{Reservation} Attributes}
+\label{tab:dm-reservation-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{state} & \texttt{\dmreservationstate{}} & The current state of the reservation as a value defined by the \dmreservationstate{} enumeration. \\\midrule
+\texttt{priority} & \texttt{unsigned int8} & A byte-length value representing the priority as an unsigned integer level. \\\midrule
+\texttt{capabilities} & \texttt{\dmrequestingcapabilities{}} & A representation of the list of requirements $R$, as an object of type \dmrequestingcapabilities{}. \\\midrule
+\texttt{uuid} & \texttt{UUIDv4} & A identifier of the Rank session from which the reservation object was generated. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{Reservation} Operations}
+\label{tab:dm-reservation-o}
+\begin{tabularx}{\columnwidth}{XlX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{priority} & \texttt{<return value>} & \texttt{unsigned int8} \\\midrule
+\texttt{capabilities} & \texttt{<return value>} & \texttt{\dmrequestingcapabilities{}} \\\midrule
+\texttt{state} & \texttt{<return value>} & \texttt{\dmreservationstate{}} \\\midrule
+\texttt{uuid} & \texttt{<return value>} & \texttt{UUIDv4} \\\midrule
+\texttt{wait\_for\_sacrifice} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{reserve} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{pre\_reserve} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{unconsider} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{replenish} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{mark\_pre\_reserved} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{mark\_reserved} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{mark\_listener} & \texttt{<return value>} & \texttt{\dmreservation{}*} \\
+\texttt{} & \texttt{listener} & \texttt{vector<unsigned int8>} \\\midrule
+\texttt{operator<} & \texttt{<return value>} & \texttt{bool} \\
+\texttt{} & \texttt{reservation} & \texttt{const \dmreservation{}\&} \\\midrule
+\texttt{operator==} & \texttt{<return value>} & \texttt{bool} \\
+\texttt{} & \texttt{reservation} & \texttt{const \dmreservation{}\&} \\\midrule
+\texttt{Reservation} & \texttt{<constructor>} & \texttt{\dmreservation{}} \\
+\texttt{} & \texttt{capabilities} & \texttt{const \dmrequestingcapabilities{}\&} \\
+\texttt{} & \texttt{priority} & \texttt{unsigned int8} \\\midrule
+\texttt{Reservation} & \texttt{<constructor>} & \texttt{\dmreservation{}} \\
+\texttt{} & \texttt{reservation} & \texttt{const \dmreservation{}\&} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+The following sub clauses provide details on the operations:
+
+\subsubsection{The ReservationState Enumeration} \label{dm:reservationstate}
+
+A \dmreservation{}, from the moment it is created until being unconsidered or replenished can have a set of states, which are simply represented by a \dmreservationstate{}.
+
+Figure~\ref{fig:data-model-reservationstate-main} depicts a class diagram of \dmreservationstate{}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.25\linewidth]{sections/data-model-extras/figs/reservationstate-main.png}
+    \caption{The class diagram for the \dmreservationstate{} structure.}
+    \label{fig:data-model-reservationstate-main}
+\end{figure}
+
+Its state diagram is depicted in figure~\ref{fig:data-model-reservationstate-fsm}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/data-model-extras/figs/reservationstate-fsm.png}
+    \caption{The finite state machine of the \dmreservationstate{} structure.}
+    \label{fig:data-model-reservationstate-fsm}
+\end{figure}
+
+\subsubsection{The priority() operation}
+
+Text
+
+\subsubsection{The capabilities() operation}
+
+Text
+
+\subsubsection{The state() operation}
+
+Text
+
+\subsubsection{The uuid() operation}
+
+Text
+
+\subsubsection{The wait\_for\_sacrifice() operation}
+
+Text
+
+\subsubsection{The reserve() operation}
+
+Text
+
+\subsubsection{The pre\_reserve() operation}
+
+Text
+
+\subsubsection{The unconsider() operation}
+
+Text
+
+\subsubsection{The replenish() operation}
+
+Text
+
+\subsubsection{The mark\_pre\_reserved() operation}
+
+Text
+
+\subsubsection{The mark\_reserved() operation}
+
+Text
+
+\subsubsection{The mark\_listener() operation}
+
+\review{TODO}
+
+\subsubsection{The operator<() function for comparisons}
+
+\review{TODO}
+
+\subsubsection{The operator==() function for comparisons}
+
+\review{TODO}
+
+\subsubsection{The Reservation constructor}
+
+Text
+

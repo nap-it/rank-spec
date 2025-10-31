@@ -1,0 +1,16 @@
+%% Rank Data Model (Reservation FSM), v0.1.0 rev.A, December 2023
+
+stateDiagram
+
+[*] --> CREATED : on start
+CREATED --> VIRTUALLY_PRE_RESERVED : wait_for_sacrifice()
+CREATED --> PRE_RESERVED : pre_reserve()
+CREATED --> RESERVED : reserve()
+PRE_RESERVED --> RESERVED : mark_reserved()
+RESERVED --> PRE_RESERVED : mark_pre_reserved()
+CREATED --> CLEARED : unconsider()
+VIRTUALLY_PRE_RESERVED --> RESERVED : reserve()
+RESERVED --> CLEARED : replenish()
+PRE_RESERVED --> CLEARED : replenish()
+VIRTUALLY_PRE_RESERVED --> CLEARED : replenish()
+CLEARED --> [*] : on destroy

@@ -1,0 +1,5 @@
+// Alternative 1.
+unsigned int32 Resources::estimate_bid(const Reservation& statement);
+
+// Alternative 2.
+unsigned int32 Resources::estimate_bid(const vector<RequestingCapabilities& capabilities);

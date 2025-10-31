@@ -1,0 +1,28 @@
+\subsection{Parsing an entering MAR Message}
+
+The \ac{mar} message is very close to the \ac{ear} message, but its parse and processing tasks are not so proximate. 
+
+In the following diagram of figure~\ref{fig:mar-parsing-algorithm} one can see the fully-detailed version of its flow.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/message-algorithms-extras/figs/mar-parsing-algorithm.png}  
+    \caption{Parsing an entering MAR message algorithm.}
+    \label{fig:mar-parsing-algorithm}
+\end{figure}
+
+Starting out as the parsed message from \algaitem{A7}, the \ac{mar} processing routine starts by marking the current handler state as in \dmhandlerstate{}::\texttt{AUCTION\_BIDDING}, since the main event here is to assess a current node’s capabilities of advancing and accepting a given list of requirements $\s{R_sym}$. 
+
+This way, after the handler’s state has been changed, then the handler must verify if its node has the capability of processing $\s{R_sym}$ with priority $\s{p_sym}$ \algcitem{C1}. This is a two-fold result:
+
+\begin{enumerate}
+    \item If the current node $\s{b_sym}$ is not able to process $\s{R_sym}$ with priority $\s{p_sym}$, then a bid should be made with a zeroed offer, that is, a zero-bid should be placed in auction. To do this, a \ac{bid} message with \texttt{0} as its value should be created and sent to the \ac{mar} message source \algcitem{C7}, changing the handler’s status to \dmhandlerstate{}::\texttt{CLOSED}, to mark that this current node $\s{b_sym}$ is not available at the moment to handle such a request. Following this strategy, the handler should cease functions by deleting its \ac{uuid} from the \dmstore{} \algcitem{C8}.
+    \item Alternatively, if the current node $\s{b_sym}$ has indeed the capability of handling $\s{R_sym}$ with priority $\s{p_sym}$, then the first step to make is to better assess such a capability and give out a number $\s{B_sym}$ representing an evaluation of that effort \algcitem{C2}. More on how is this evaluation done in its method description.
+    Having such a value already assessed, then a \ac{bid} message can be created with that $\s{B_sym}$ value. As soon it is created it can be sent over to the source of the \ac{mar} message \algcitem{C3}, which will effect on the handler’s state to change over to \dmhandlerstate{}::\texttt{PRE\_RESERVED}, which paves the way for $\s{R_sym}$ to be pre-reserved in the \dmstore{} \algcitem{C4}. From here, a timer should be executed with an \ac{bid} timeout frame \algcitem{C5} that, if reached the limit, then it should delete the \ac{uuid} from the \dmstore{} \algcitem{C6}.
+\end{enumerate}
+
+Having completed every stage of this step \algbranch{C}, the routine should be left over to \algbranch{A}, with the \dmhandler{} properly stopped after every ending case \algcitem{C3} and \algcitem{C8}.
+
+Below there is an alternative modeling of this behavior in pseudo-code (C++-like).
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/message-algorithms-extras/codes/step-c-pseudocode.txt}

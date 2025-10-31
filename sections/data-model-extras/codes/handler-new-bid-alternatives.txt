@@ -1,0 +1,8 @@
+// Alternative 1.
+void new_bid(double bid, unsigned int8[4] ipv4_address);
+
+// Alternative 2.
+void new_bid(double bid, unsigned int8[6] mac_address);
+
+// Alternative 3.
+void new_bid(double bid, unsigned int8[16] ipv6_address);

@@ -1,0 +1,77 @@
+\begin{Verbatim}[commandchars=\\\{\},codes={\catcode`\$=3\catcode`\^=7\catcode`\_=8\relax}]
+\PYG{n}{EAR}\PYG{+w}{ }\PYG{n}{ear\PYGZus{}message}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{dynamic\PYGZus{}cast}\PYG{o}{\PYGZlt{}}\PYG{n}{EAR}\PYG{o}{\PYGZgt{}}\PYG{p}{(}\PYG{n}{message}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// beginning of \algbranch{B} from \algaitem{A7}}
+
+\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{is\PYGZus{}me}\PYG{p}{(}\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{listener}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{    }\PYG{c+c1}{// \algbitem{B1}}
+\PYG{+w}{	}\PYG{k+kt}{int}\PYG{o}{*}\PYG{+w}{ }\PYG{n}{pos}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{available\PYGZus{}for\PYGZus{}performance}\PYG{p}{(}\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{payload}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }
+\PYG{+w}{                                         }\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{priority}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{ }\PYG{c+c1}{// \algbitem{B11}}
+
+\PYG{+w}{	}\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{pos}\PYG{+w}{ }\PYG{o}{!}\PYG{o}{=}\PYG{+w}{ }\PYG{n}{null}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }
+\PYG{+w}{		}\PYG{n}{reserve}\PYG{p}{(}\PYG{o}{*}\PYG{n}{pos}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{payload}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// \algbitem{B17}}
+\PYG{+w}{		}\PYG{n}{ACC}\PYG{+w}{ }\PYG{n}{acc}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{ACC}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{		}\PYG{n}{send}\PYG{p}{(}\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{source\PYGZus{}address}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{acc}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{    }\PYG{c+c1}{// \algbitem{B18}}
+\PYG{+w}{		}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{RESERVED}\PYG{p}{;}
+\PYG{+w}{		}\PYG{n}{stop}\PYG{p}{(}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// \algbitem{B19}}
+\PYG{+w}{	}\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k}{else}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{		}\PYG{n}{REF}\PYG{+w}{ }\PYG{n}{ref}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{REF}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{  }
+\PYG{+w}{		}\PYG{n}{send}\PYG{p}{(}\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{source\PYGZus{}address}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{ref}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{  }\PYG{c+c1}{// \algbitem{B12}}
+\PYG{+w}{		}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{CLOSED}\PYG{p}{;}
+\PYG{+w}{		}\PYG{n}{store}\PYG{p}{.}\PYG{n}{erase}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{    }\PYG{c+c1}{// \algbitem{B13}}
+\PYG{+w}{		}\PYG{n}{stop}\PYG{p}{(}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{	}\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k}{else}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{	}\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{o}{!}\PYG{n}{store}\PYG{p}{.}\PYG{n}{contains}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{.}\PYG{n}{for\PYGZus{}each}\PYG{p}{(}\PYG{p}{)}\PYG{p}{.}\PYG{n}{is\PYGZus{}bid}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{   }\PYG{c+c1}{// \algbitem{B2}}
+\PYG{+w}{		}\PYG{k+kt}{int}\PYG{o}{*}\PYG{+w}{ }\PYG{n}{pos}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{available\PYGZus{}for\PYGZus{}performance}\PYG{p}{(}\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{payload}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }
+\PYG{+w}{                                             }\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{priority}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// \algbitem{B3}}
+
+\PYG{+w}{		}\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{pos}\PYG{+w}{ }\PYG{o}{!}\PYG{o}{=}\PYG{+w}{ }\PYG{n}{null}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{			}\PYG{n}{pre\PYGZus{}reserve}\PYG{p}{(}\PYG{o}{*}\PYG{n}{pos}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{payload}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{  }\PYG{c+c1}{// \algbitem{B4}}
+\PYG{+w}{		}\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k}{else}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{			}\PYG{n}{REF}\PYG{+w}{ }\PYG{n}{ref}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{REF}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{			}\PYG{n}{send}\PYG{p}{(}\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{source\PYGZus{}address}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{ref}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{ }\PYG{c+c1}{// \algbitem{B12}}
+\PYG{+w}{			}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{CLOSED}\PYG{p}{;}
+\PYG{+w}{			}\PYG{n}{store}\PYG{p}{.}\PYG{n}{erase}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// \algbitem{B13}}
+\PYG{+w}{			}\PYG{n}{stop}\PYG{p}{(}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{		}\PYG{p}{\PYGZcb{}}
+\PYG{+w}{	}\PYG{p}{\PYGZcb{}}
+
+\PYG{+w}{	}\PYG{n}{std}\PYG{o}{:}\PYG{o}{:}\PYG{n}{vector}\PYG{o}{\PYGZlt{}}\PYG{n}{Neighbor}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{neighbors}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{get\PYGZus{}connections\PYGZus{}to}\PYG{p}{(}\PYG{n}{listener}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{    }\PYG{c+c1}{// \algbitem{B5}}
+\PYG{+w}{	}\PYG{k}{switch}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{neighbors}\PYG{p}{.}\PYG{n}{size}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{    }\PYG{c+c1}{// \algbitem{B8}}
+\PYG{+w}{		}\PYG{k}{case}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{p}{:}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{			}\PYG{n}{REF}\PYG{+w}{ }\PYG{n}{ref}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{REF}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{			}\PYG{n}{send}\PYG{p}{(}\PYG{n}{ear\PYGZus{}message}\PYG{p}{.}\PYG{n}{source\PYGZus{}address}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{ref}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{ }\PYG{c+c1}{// \algbitem{B6}}
+\PYG{+w}{			}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{CLOSED}\PYG{p}{;}
+\PYG{+w}{			}\PYG{n}{store}\PYG{p}{.}\PYG{n}{erase}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// \algbitem{B7}}
+\PYG{+w}{			}\PYG{n}{stop}\PYG{p}{(}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{			}\PYG{k}{break}\PYG{p}{;}
+\PYG{+w}{		}\PYG{p}{\PYGZcb{}}
+\PYG{+w}{		}\PYG{k}{case}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{:}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }
+\PYG{+w}{			}\PYG{n}{EAR}\PYG{+w}{ }\PYG{n}{ear}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{EAR}\PYG{p}{(}\PYG{n}{ear\PYGZus{}message}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{			}\PYG{n}{send}\PYG{p}{(}\PYG{n}{neighbors}\PYG{p}{.}\PYG{n}{at}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{ear}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{  }\PYG{c+c1}{// \algbitem{B9}}
+\PYG{+w}{			}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{PRE\PYGZus{}RESERVED}\PYG{p}{;}
+\PYG{+w}{			}\PYG{k+kt}{bool}\PYG{+w}{ }\PYG{n}{reached}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{start\PYGZus{}timer}\PYG{p}{(}\PYG{n}{EAR\PYGZus{}TIMEOUT}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{ }\PYG{c+c1}{// \algbitem{B10}}
+\PYG{+w}{			}\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{reached}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{   }\PYG{c+c1}{// \algbitem{B11}}
+\PYG{+w}{				}\PYG{n}{store}\PYG{p}{.}\PYG{n}{erase}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{				}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{CLOSED}\PYG{p}{;}
+\PYG{+w}{			}\PYG{p}{\PYGZcb{}}
+\PYG{+w}{			}\PYG{n}{stop}\PYG{p}{(}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{			}\PYG{k}{break}\PYG{p}{;}
+\PYG{+w}{		}\PYG{p}{\PYGZcb{}}
+\PYG{+w}{		}\PYG{k}{default}\PYG{o}{:}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{			}\PYG{n}{MAR}\PYG{+w}{ }\PYG{n}{mar}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{MAR}\PYG{p}{(}\PYG{n}{ear\PYGZus{}message}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{			}\PYG{k}{for}\PYG{+w}{ }\PYG{p}{(}\PYG{k}{const}\PYG{+w}{ }\PYG{k}{auto}\PYG{o}{\PYGZam{}}\PYG{+w}{ }\PYG{n}{neighbor}\PYG{+w}{ }\PYG{o}{:}\PYG{+w}{ }\PYG{n}{neighbors}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{ }\PYG{c+c1}{// \algbitem{B14}}
+\PYG{+w}{				}\PYG{n}{send}\PYG{p}{(}\PYG{n}{neighbor}\PYG{p}{.}\PYG{n}{address}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{mar}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{			}\PYG{p}{\PYGZcb{}}
+\PYG{+w}{			}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{ASSESSING}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{?}\PYG{+w}{ }
+\PYG{+w}{                                 }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{PRE\PYGZus{}RESERVED}\PYG{+w}{ }\PYG{o}{:}\PYG{+w}{ }
+\PYG{+w}{                                 }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{AUCTION\PYGZus{}WAITING}\PYG{p}{;}
+\PYG{+w}{			}\PYG{k+kt}{bool}\PYG{+w}{ }\PYG{n}{reached}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{start\PYGZus{}timer}\PYG{p}{(}\PYG{n}{MAR\PYGZus{}TIMEOUT}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{ }\PYG{c+c1}{// \algbitem{B15}}
+\PYG{+w}{			}\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{reached}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{   }\PYG{c+c1}{// \algbitem{B16}}
+\PYG{+w}{				}\PYG{n}{store}\PYG{p}{.}\PYG{n}{erase}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{				}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{CLOSED}\PYG{p}{;}
+\PYG{+w}{			}\PYG{p}{\PYGZcb{}}
+\PYG{+w}{			}\PYG{n}{stop}\PYG{p}{(}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{			}\PYG{k}{break}\PYG{p}{;}
+\PYG{+w}{		}\PYG{p}{\PYGZcb{}}
+\PYG{+w}{	}\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

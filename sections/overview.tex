@@ -1,0 +1,42 @@
+\section{Overview}
+
+\subsection{Introduction}
+
+This specification details an algorithm for resource allocation in the context of a network or a interconnection of networks. To this disposition, we consider a set of heterogeneous nodes with different sets of resources (namely in terms of computing, timing, and networking capabilities) that, being interconnected, are supposed to be able to negotiate resources regarding a pretended stream from a talker to multiple listeners.
+
+\subsection{Requirements for a Rank protocol}
+
+Text
+
+\subsection{Modes and Components}
+
+The rank protocol profit from having two different modes of execution and a set of main components whose role changes according to the deployed execution mode.
+
+\subsubsection{Modes of Execution}
+
+Rank can perform their tasks in one of two different modes.
+
+First, in a \textbf{distributed mode}, nodes are able to connect themselves and contact in pairs in order to fulfill the request or requirements for a given service to be performed. Within this context, and considering that nodes already know their current neighbors (we first consider that a discovery process is carried by other process), nodes could carry reservation requests from a talker to one or multiple listeners in a network or several interconnected nodes.
+
+Secondly, in a \textbf{centralized mode}, a control plane have at least a controller able to delegate both discovery and resource allocation features to bridges in the data plane.
+
+\subsubsection{Components}
+
+The most important component in the rank is performed by the node. A node can have one of four different roles in execution: a node can be a bridge, a talker, a listener, or a controller.
+
+The rank algorithm must be agnostic from the network paradigm where it is inserted, but these nomenclatures introduce us to the concept of streams, in which packets flow from a source to a destination, exclusively. The opposite direction is not considered as being part of the same stream, as different sources and destinations are different. Moreover, it is considered that a stream is produced by a talker and sent to one or multiple listeners, through zero or more bridges along their way.
+
+Now, there is a node type that was not considered yet: the controller. On a network, as rank is considered network-agnostic, there could be elements of a control plane (such as in cases of SDN or of CNCs and CUCs of \acs{tsn}’s). In such a scenario, and as nodes offload their intelligence to controllers, rank’s might not be executed down at a data plane level, but delegated from a control level, where controllers are constantly assessing and applying rules to nodes. 
+
+So rank nodes are of four types, and with their presentation we concluded that rank must show up at least two performance modes: distributed, and centralized on a controller (or multiple controllers).
+
+In sum, rank nodes could assume the following types:
+
+\begin{enumerate}
+    \item Talker: a source node of a stream;
+    \item Listener: a destination node of a stream;
+    \item Bridge: an intermediate node of a stream;
+    \item Controller: a centralized node, allowing data plane nodes to be delegated by elements in a control plane.
+\end{enumerate}
+
+It is relevant to also characterize nodes as elements capable of porting computing, networking, and timing resources. More focused on the talkers, listeners, and bridges, these three node types can be represented by their availability on variables in each one of these categories. Other categories such as of middle-ware protocols and environments can also be considered, but let us just consider the first three items to begin with.

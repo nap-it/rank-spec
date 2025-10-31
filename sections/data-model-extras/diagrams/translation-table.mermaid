@@ -1,0 +1,15 @@
+%% Rank Data Model (TranslationTable), v0.1.0 rev.A, January 2024
+
+classDiagram
+
+class TranslationTable {
+    <<map>>
+    -UUIDv4 to_name : keys
+    -UUIDv4 from_name : values
+}
+
+class Process {
+    <<singleton>>
+}
+
+Process *-- TranslationTable

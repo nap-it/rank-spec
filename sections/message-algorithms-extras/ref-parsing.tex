@@ -1,0 +1,20 @@
+\subsection{Parsing an entering REF Message}
+
+The second outcome possible to an admission request is a refusal, this being, a \ac{ref} message under the context of Rank. In figure~\ref{fig:ref-parsing-algorithm} it is depicted the flow diagram describing the rank behavior on processing such messages.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/message-algorithms-extras/figs/ref-parsing-algorithm.png}  
+    \caption{Parsing an entering REF message algorithm.}
+    \label{fig:ref-parsing-algorithm}
+\end{figure}
+
+As soon as the received message is parsed as being a \ac{ref} message~\algaitem{A7}, if there are any pre-reservation on the current node $\s{b_sym}$ with this \ac{uuid}, then its information must be deleted in the \dmstore{} \algfitem{F1}. This procedure will then proceed to checking up if the \ac{uuid} is in the \dmtranslationtable{} or not \algfitem{F2}, since if it is in the \dmtranslationtable{} then it means that we have reached the end of such an identifier and we now need to keep up with the original one. To this matter, it is then necessary to effectively delete the \ac{uuid} that was brought in the \ac{ref} message, $\s{unew_sym}$ \algfitem{F3}, verifying later if the \dmtranslationtable{} is empty for any other record with a translated value of \ac{uuid} (the original \ac{uuid}) \algfitem{F4}. If the \dmtranslationtable{} is not empty, then it is important to just stop the handler and move to step \algbranch{A}, since other \acp{uuid} could be profiting from estimating successful paths towards the listeners.
+
+On the other hand, if the \ac{uuid} is not in the \dmtranslationtable{} or the \dmtranslationtable{} happens to be empty on values towards \ac{uuid} after \algfitem{F3}, then a \ac{ref} message is sent to the next node towards the talker $\s{bminus_sym}$, with the original \ac{uuid} \algfitem{F5}. This changes the handler’s state to \dmhandlerstate{}::\texttt{CLOSED}, and further deletes the \ac{uuid} from the \dmstore{} \algfitem{F6}.
+
+Following both \algfitem{F4} and \algfitem{F6} the threads are stopped and returned in execution to the step \algbranch{A}.
+
+Below there is an alternative modeling of this behavior in pseudo-code (C++-like):
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/message-algorithms-extras/codes/step-f-pseudocode.txt}

@@ -1,0 +1,67 @@
+\section{The Message Exchange and Parsing Algorithm}
+
+\subsection{Overview of the Main Procedure} \label{sec:overview-algorithm}
+
+Consider that you are a talker that was requested to perform a resource allocation in order to perform a given service to a given listener far in a network. The service requirements are given as a set $R$. Moreover, consider also that no controller is in place, that is, that we are in a fully distributed scenario.
+
+The first thing the talker needs to think is if itself is able to perform such a set of requirements. If it cannot do it then a rejection is in place; but otherwise the search for such a reservation is about to start. The node should then start by looking over its neighbors and finding the ones knowing where to find the pretended listener and send an allocation request (what we will call from now on as an admission request).
+
+But here, and considering we do have at least a path to a listener, one of two things can happen: i) the node $b$ has only one node $b^+$ towards $L$; ii) the node $b$ has two or more nodes $b^+$ towards $L$. In the first case the solicitation for an admission request is as simple as forwarding the same request as the one that was received earlier in the node $b$. On the other hand, as for the second case, the node $b$ has the responsibility of gathering enough information on the candidates $b^+$ in order to identify whose 1) are able to allow such a set of requirements $R$, and 2) are available to forward an admission control towards $L$.
+
+In the latter case (detailed as ii), the node $b$ should ask every candidate $b^+$ if they are able to accept the admission request by means of a bid they offer. This bid should be seen as a value that assesses the capabilities of a node independently of its variables (i.e., independently if we are talking about comparing bandwidth and latency values, or just jitter). The assumption is that once the original node $b$ receives offers from all $b^+$ candidate nodes, then it can compare all values and choose the minimum ones to proceed with the algorithm.
+
+And this is the way to go. So the node $b$ that originally requested more than a neighbor node $b^+$ is now receiving bids from all these nodes, being non-negative values that $b$ can make a simple comparison with: a null-bid (zero-value bid) corresponds with a rejection from a candidate, and from the remainder of values the minimum wins the auction.
+
+But what about if, by any means, two or more candidate nodes $b^+$ offers the same bid and this is the minimum offered value? Well, in that case, being the more complex one, the algorithm proceeds its execution by forwarding the admission request to all the minimum-value candidates, as they seem (in the node $b$ perspective) as good options of reservation towards $L$.
+
+As soon as the admission request reaches $L$, then this node, after assessing the feasibility of running such a set of requirements $R$, accepts or refuses the admission request. In both cases, the messages are propagated throughout all the intermediate nodes until it reaches the original talker $T$.
+
+\subsection{Receive Message and Delegate it to a Handler Thread}
+
+As already detailed before in section~\ref{sec:overview-algorithm}, this algorithm proposal is quite extensive and requires a further level of detail in order to better discuss it and understand it. Below, in figure~\ref{fig:message-exchange-and-parsing-algorithm}, one can see a light representation of a big-picture overview for this algorithm’s proposal.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/message-algorithms-extras/figs/message-exchange-and-parsing-algorithm.png}  
+    \caption{An overview of the message exchange and parsing algorithm of Rank}
+    \label{fig:message-exchange-and-parsing-algorithm}
+\end{figure}
+
+The diagram in figure~\ref{fig:message-exchange-and-parsing-algorithm} is a very simplified version of the full-length diagram representing the entire algorithm, but that allows us to compose the steps along Rank's process. 
+
+First of all it is relevant to focus our attention that this algorithm is supposed to be ran within a Rank node, reason why it starts at \algbranch{A} with an initialization and with a waiting period, as the node is waiting for messages to come and to be handled. The initialization period will be covered later when we discuss the data model for this algorithm’s execution, but it is responsible for defining the initial state of all the structures needed for the algorithm to run on. 
+
+The rank process is silent \textit{per se}, so that if every node starts the Rank process (not considering a discovery phase) no message is exchanged by nodes since they will all wait for messages. The messages themselves are triggered or by received messages, or by a handling application or daemon that construct such messages.
+
+Ideally the Rank process should not run exclusively while is receiving, parsing, and handling a message. To workaround this issue a delegation system is designed in order to create a new parallel handler per message received. For this reason the first step of this algorithm is a little more intricate than what is shown in figure~\ref{fig:message-exchange-and-parsing-algorithm}, as shown in figure~\ref{fig:message-delegation-algorithm}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/message-algorithms-extras/figs/message-delegation-algorithm.png}  
+    \caption{Receive Message and Delegate it to a Handler Thread algorithm.}
+    \label{fig:message-delegation-algorithm}
+\end{figure}
+
+To understand what is depicted in figure 4, one must also consider read section~\ref{sec:data-model} on the data model to get the concepts of \dmhandler{}, \dmstore{}, and \dmmessage{}. Refer to such a section during the reading of the current one.
+
+Consider that a node has already intervened with its initialization \algaitem{A1} and is currently waiting for a message to come \algaitem{A2}. In this waiting time, a message has reached and the node must do something with it. The first thing to do is to get the \ac{uuid} from the received message with \texttt{message.id()} and checking if the node’s internal store (represented by \dmstore{}) already contains such \ac{uuid} \algaitem{A3}. As described with more detail in the data model section, the \dmstore{} is an internal structure (similar to a map) of \acp{uuid} paired with their \dmhandler{}s, which \textit{per se} are parallel threads that are responsible to deal with everything related to a given \ac{uuid} history in the context of a node.
+
+From the check in \algaitem{A3} one of two overcomes could be reached: 
+
+\begin{itemize}
+    \item For once, the \ac{uuid} is already known by the current node \algaitem{A8}. Here it is now important to see if this \ac{uuid} was already declared as being \dmhandlerstate{}::\texttt{RESERVED} or not. This state verification, accessible through the \dmhandler{} object in the \dmstore{} with \texttt{store.at(message.id()).state()} could lead to several states, being one of them the \dmhandlerstate{}::\texttt{CLOSED} state, identifying that a \ac{uuid} is already fully handled. In this case the message should simply be discarded \algaitem{A11}; Alternatively, with every other state, the handler (now called \s{h_sym}) must be retrieved from the store with \texttt{store.at(message.id())} \algaitem{A9}, the message should be delegated to the handler and then its thread should be executed to begin processing the eventual request \algaitem{A10}, with \texttt{\s{h_sym}.handle(message).execute()}.
+    \item Alternatively \algaitem{A4} a new \dmhandler{} object must be created. Let us call it \s{h_sym} and, at the time of creation a \ac{uuid} must be also generated, assigning it to it. Right after, \s{h_sym} must be saved in store \algaitem{A5} and it must receive both the message to parse and a command to start its execution, with \texttt{\s{h_sym}.handle(message).execute()}.
+\end{itemize}
+
+Looking over some pseudo-code (C++-like code), this first step can be modeled the following way:
+
+\inputminted[fontsize=\small, escapeinside=\%\%]{c++}{sections/message-algorithms-extras/codes/step-a-pseudocode.txt}
+
+Despite signed as \algaitem{A7}, this last step is already performed under the main lifecycle of the executed handler’s thread, in this case, of \s{h_sym}’s thread lifecycle.
+
+\input{sections/message-algorithms-extras/ear-parsing}
+\input{sections/message-algorithms-extras/mar-parsing}
+\input{sections/message-algorithms-extras/bid-parsing}
+\input{sections/message-algorithms-extras/acc-parsing}
+\input{sections/message-algorithms-extras/ref-parsing}
+\input{sections/message-algorithms-extras/rep-parsing}

@@ -1,0 +1,27 @@
+%% Rank Data Model (Capabilities), v0.1.0 rev.C, January 2024
+
+classDiagram 
+
+class Capabilities { 
+    <<interface>> 
+    +bool operator<(const Capabilities& prototype)
+    +const char* marshal()$ 
+    +void unmarshal(const char* marshalled)$
+    +bool operator==(const Capabilities& capabilities)
+    +map<CapabilityItemType, any> items()
+    +json produce_yang()
+    -map<CapabilityItemType, any> items
+}
+
+class CurrentCapabilities
+
+class CapabilityItemType {
+    <<enumeration>>
+}
+
+class RequestedCapabilities
+
+Capabilities <|-- CurrentCapabilities: conforms to
+Capabilities <|-- RequestedCapabilities: conforms to
+
+Capabilities "1" *-- "1" CapabilityItemType

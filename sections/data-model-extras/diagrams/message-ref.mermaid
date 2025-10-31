@@ -1,0 +1,19 @@
+%% Rank Data Model (REF), v0.1.0 rev.A, January 2024
+
+classDiagram 
+
+class Message {
+    <<abstract>>
+}
+
+class REF {
+    +REF(const Header& header)
+    +REF(const char* marshalled_data)
+}
+
+Message <|-- EAR
+Message <|-- MAR
+Message <|-- BID
+Message <|-- ACC
+Message <|-- REF
+Message <|-- REP

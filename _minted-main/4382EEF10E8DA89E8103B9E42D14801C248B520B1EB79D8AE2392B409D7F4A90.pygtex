@@ -1,0 +1,7 @@
+\begin{Verbatim}[commandchars=\\\{\},codes={\catcode`\$=3\catcode`\^=7\catcode`\_=8\relax}]
+\PYG{c+c1}{// Alternative 1.}
+\PYG{k+kt}{unsigned}\PYG{+w}{ }\PYG{n}{int32}\PYG{+w}{ }\PYG{n+nf}{Resources::estimate\PYGZus{}bid}\PYG{p}{(}\PYG{k}{const}\PYG{+w}{ }\PYG{n}{Reservation}\PYG{o}{\PYGZam{}}\PYG{+w}{ }\PYG{n}{statement}\PYG{p}{)}\PYG{p}{;}
+
+\PYG{c+c1}{// Alternative 2.}
+\PYG{k+kt}{unsigned}\PYG{+w}{ }\PYG{n}{int32}\PYG{+w}{ }\PYG{n+nf}{Resources::estimate\PYGZus{}bid}\PYG{p}{(}\PYG{k}{const}\PYG{+w}{ }\PYG{n}{vector}\PYG{o}{\PYGZlt{}}\PYG{n}{RequestingCapabilities}\PYG{o}{\PYGZam{}}\PYG{+w}{ }\PYG{n}{capabilities}\PYG{p}{)}\PYG{p}{;}
+\end{Verbatim}

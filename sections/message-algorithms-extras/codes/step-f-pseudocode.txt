@@ -1,0 +1,21 @@
+REF ref_message = dynamic_cast<REF>(message);   // %beginning of \algbranch{F} from \algaitem{A7}%
+
+free_pre_reservation(ref_message.uuid());   // %\algfitem{F1}%
+
+if (translation_table.contains(ref_message.uuid())) {   // %\algfitem{F2}%
+	store.erase(ref_message.uuid());   // %\algfitem{F3}%
+	uuid = translation_table.get_from(ref_message.uuid());
+	translation_table.erase(ref_message.uuid());
+	if (!translation_table.get_uuid_set(uuid).empty()) {   // %\algfitem{F4}%
+		stop();
+		return;
+	}
+}
+
+REF ref = REF(uuid);    
+send(node_to_talker.address(), ref);    // %\algfitem{F5}%
+state = HandlerState::CLOSED;
+
+store.erase(ref_message.uuid());    // %\algfitem{F6}%
+
+stop();

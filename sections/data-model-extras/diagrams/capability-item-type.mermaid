@@ -1,0 +1,20 @@
+%% Rank Data Model (CapabilityItemType), v0.1.0 rev.C, January 2024
+
+classDiagram
+
+    class CapabilityItemType {
+        <<enumeration>>
+        UNSPECIFIED = 0
+        TIME_TAS = 1
+        TIME_CBS = 2
+        NET_BANDWIDTH = 128
+        NET_DDS = 129
+        COMP_CPU = 256
+        COMP_MEMORY = 257
+    }
+
+    class Capabilities {
+        <<interface>>
+    }
+
+    Capabilities "1" *-- "1" CapabilityItemType

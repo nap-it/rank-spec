@@ -1,0 +1,23 @@
+%% Rank Sequence Diagram for Timeouts (TimeoutHandler), v0.1.0 rev.A, January 2024
+
+sequenceDiagram
+	Process -->> Handler for X: Do X
+	par Handler to TimeoutHandler
+		Handler for X -->> TimeoutHandler: 1. Initiate timeout for X
+		TimeoutHandler -->> TimeoutHandlerSpec(X): {}
+		TimeoutHandlerSpec(X) -->> TimeoutHandlerSpec(X): 2. Register X
+		activate TimeoutHandlerSpec(X)
+		Note right of TimeoutHandlerSpec(X): 3. Timeout for X
+		deactivate TimeoutHandlerSpec(X)
+		TimeoutHandlerSpec(X) -->> TimeoutHandlerSpec(X): 4. Assess if message received
+		alt message received
+			TimeoutHandlerSpec(X) -->> TimeoutHandler: 5.a.1. Success
+			TimeoutHandlerSpec(X) -->> TimeoutHandler: 5.a.2. Terminate thread
+		else message not received
+			TimeoutHandlerSpec(X) -->> TimeoutHandler: 5.b.1. Rollback action X
+			TimeoutHandlerSpec(X) -->> Handler for X: 5.b.2. Rollback action X
+			TimeoutHandlerSpec(X) -->> TimeoutHandler: 5.b.3. Terminate thread
+		end
+	and Handler to Process
+		Handler for X -->> Process: End parsing for X
+	end

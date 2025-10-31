@@ -1,0 +1,237 @@
+\subsection{The Resources Structure} \label{dm:resources}
+
+Managed by a \dmprocess{}, a \dmresources{} object is a singleton object representing all the resources the performant node has to offer to a requesting service.
+
+Figure~\ref{fig:data-model-resources-main} defines a class diagram to represent the concept of a \dmresources{} class.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.6\linewidth]{sections/data-model-extras/figs/resources-main.png}
+    \caption{The class diagram for the \dmresources{} structure.}
+    \label{fig:data-model-resources-main}
+\end{figure}
+
+This is the most complex module/class of all the set of data structures in the Rank’s data model, since this is the one component that handles with the current state of the resources on the performant node.
+
+The \dmresources{} class are a representation of what the resources in a performant node can do within the context of Rank. Being changed during the course of execution by Rank’s handlers as they are called on, the resources manage the current status of reservations, estimating them against the current capabilities of the performant node. The list of attributes is as follows:
+
+\begin{enumerate}
+    \item \texttt{reservations}, a doubly-linked list of \dmreservation{}s.
+    \item \texttt{capabilities}, a structure representing the \dmcurrentcapabilities{} of the performant node.
+\end{enumerate}
+
+This component also have a collection of methods that are critical for Rank to be processed in a computing node. Aside from the methods that allow control over the inner threading mechanism (such as the \texttt{get\_instance()}, the \texttt{execute()}, the \texttt{stop()}, the \texttt{lifecycle()} and the \texttt{is\_running()}), other methods refer to controlling bids and reservations:
+
+\begin{enumerate}
+    \item \texttt{estimate\_bid()}, a method returning an integer value representing an assessment on how well a performant node can perform a given set of requirements, represented by a \dmrequestingcapabilities{}.
+    \item \texttt{available\_for\_performance()}, a method returning a pointer to a \dmreservation{} object identifying the capability of receiving a given list of requirements (a \dmrequestingcapabilities{} object) as argument.
+    \item \texttt{replenish\_reservation()}, a method that restores a reserved set of resources to the global pool of available resources.
+    \item \texttt{mark\_reservation()}, a method that marks a \dmreservation{} as reserved, making it transition to the \texttt{RESERVED} value of \dmreservationstate{}.
+\end{enumerate}
+
+\begin{table}
+\caption{Rank's \texttt{Resources} Attributes}
+\label{tab:dm-resources-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{reservations} & \texttt{list<\dmreservation{}>} & Doubly-linked list of \dmreservation{} objects currently made in the system. \\\midrule
+\texttt{capabilities} & \texttt{\dmcurrentcapabilities{}} & Representation of the current resources of the machine. \\\midrule
+\texttt{waiting\_time} & \texttt{unsigned int} & Main threading mechanism sampling rate for its lifecycle. \\\midrule
+\texttt{thread} & \texttt{Thread} & Main threading mechanism of the \dmresources{} data structure. \\\midrule
+\texttt{running} & \texttt{bool} & Flag controlling the running main threading mechanism. \\\midrule
+\texttt{reservation\_mutex} & \texttt{Mutex} & Mutual exclusion clause to control the accesses on reservations. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{Resources} Operations}
+\label{tab:dm-resources-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{get\_instance} & \texttt{<return value>} & \texttt{\dmresources{}*} \\\midrule
+\texttt{execute} & \texttt{<return value>} & \texttt{\dmresources{}*} \\\midrule
+\texttt{stop} & \texttt{<return value>} & \texttt{\dmresources{}*} \\\midrule
+\texttt{is\_running} & \texttt{<return value>} & \texttt{bool} \\\midrule
+\texttt{lifecycle} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{estimate\_bid} & \texttt{<return value>} & \texttt{unsigned int32} \\
+\texttt{} & \texttt{capabilities} & \texttt{const vector<\dmrequestingcapabilities{}>\&} \\\midrule
+\texttt{estimate\_bid} & \texttt{<return value>} & \texttt{unsigned int32} \\
+\texttt{} & \texttt{capabilities} & \texttt{const \dmreservation{}\&} \\\midrule
+\texttt{available\_for\_performance} & \texttt{<return value>} & \texttt{\dmreservation{}*} \\
+\texttt{} & \texttt{statement} & \texttt{const \dmreservation{}\&} \\\midrule
+\texttt{replenish\_reservation} & \texttt{<return value>} & \texttt{\dmresources{}*} \\
+\texttt{} & \texttt{reservation} & \texttt{\dmreservation{}*} \\\midrule
+\texttt{mark\_reservation} & \texttt{<return value>} & \texttt{\dmresources{}*} \\
+\texttt{} & \texttt{reservation} & \texttt{\dmreservation{}*} \\\midrule
+\texttt{mark\_pre\_reservation} & \texttt{<return value>} & \texttt{\dmresources{}*} \\
+\texttt{} & \texttt{reservation} & \texttt{\dmreservation{}*} \\\midrule
+\texttt{reservations} & \texttt{<return value>} & \texttt{list<\dmreservation{}>} \\\midrule
+\texttt{reservations\_size} & \texttt{<return value>} & \texttt{size\_t} \\\midrule
+\texttt{Resources} (\textit{private}) & \texttt{<constructor>} & \texttt{\dmresources{}} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+The following sub clauses provide details on the operations:
+
+\subsubsection{The get\_instance() operation}
+
+This operation gives out the singleton instance of a \dmresources{} that allows the Rank protocol components to contact with the machine, handling reservations and adjusting requests to the system's current capabilities.
+
+The execution of this method does not automatically start the main threading procedures, as the lifecycle within the context of a \dmresources{} will not be executed until the \dmresources{}::\texttt{execute()} method is executed. This method exclusively retrieves the instance of the \dmresources{} class.
+
+The return value of this operation will always be successful and it will match with the single instance of \dmresources{} made available in the execution of this protocol. During its execution no error should arise.
+
+\subsubsection{The execute() operation}
+
+This operation allows the main \dmresources{} object's thread to be started, performing the execution of the \texttt{lifecycle()} operation. To do so, this method turns the \texttt{running} flag to \texttt{true} and starts the \texttt{thread} attribute.
+
+The return value of this operation is the instance itself of the running \dmresources{} object, with a running threading mechanism.
+
+If an already running \dmresources{} object received a new request to start executing, then no action is performed and no error will be thrown.
+
+\subsubsection{The stop() operation}
+
+This operation allows the main \dmresources{} object's thread to be stopped, switching the \texttt{lifecycle()} operation's conditional \texttt{running} to \texttt{false}, thus killing the main thread of the object.
+
+The return value of this operation is the instance of the running \dmresources{}, with a stopped threading mechanism.
+
+If an already stopped \dmresources{} object receives a new request to stop, then no action is performed, so do not expect any error.
+
+\subsubsection{The is\_running() operation}
+
+This operation retrieves \texttt{true} if the inner \dmresources{} object's thread is running; otherwise it retrieves \texttt{false}.
+
+The return value of this method is always successful, thus no error is thrown at all times.
+
+\subsubsection{The lifecycle() operation}
+
+This method is a protected method of the \dmresources{} class, representing the main threading function to be executed, matching with the lifecycle of the held thread in the \texttt{thread} attribute.
+
+This operation must contain an infinite loop, timely-controller by a sleeping mechanism that allow the thread to work on periods from \texttt{waiting\_time} milliseconds. The loop must be able to be controlled via the \texttt{running} conditional which happens to be the proper attribute for the \dmresources{} object. In a general perspective, the method should have a similar skeleton to the following pseudo-code:
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/data-model-extras/codes/lifecycle-skeleton.txt}
+
+\subsubsection{The estimate\_bid() operations}
+
+These operations allow a given executing node to self-assess its capabilities in order to perform a list of requirements \s{R_sym} by means of a bid value, \s{B_sym}. A \textbf{bid} is an integer value ranged in $[0,1]$ where the bigger the assessment is, the more capable is the node evaluating itself on performing the task described in \s{R_sym}. The zero-bid value (when \s{B_sym} is $0$) represents an unequivocal value of inability to perform the required settings in \s{R_sym}.
+
+This being, these operations should aggregate all the metrics from all the internal libraries collecting data on time, computational resources, and networking features of a node. In order a bid to be performed, we need to know and gather some detail on how such characteristics are available and how can they be compared.
+
+Considering all the available requirements to be assessed, each node must be able to perform a self-assessment on how capable it is of performing, currently, such a task, as requested. In order to perform such an evaluation a set of criteria exists below:
+
+\begin{itemize}
+    \item \textbf{Node resources:} the formal and absolute values of the current resources handling the requested requirements. Not to be confused with the current available values for the usage of such resources.
+    \item \textbf{Proximity:} how close are the current evaluating node to whom is requesting the reservation/allocation? This value could be made possible by means of the number of network hops towards the requesting node; or by means of the average \ac{rtt} with it.
+    \item \textbf{Performance history (hysteresis):} have the current node already performed such a reservation before? How well it went?
+    \item \textbf{Current node resources:} the current status of the resources of the current node, receiving and assessing its capabilities.
+    \item \textbf{Fairness:} a criteria to handle all the requests as fair as possible, considering priorities.
+\end{itemize}
+
+Below the semantics of each assessment (per-criterion) is thoroughly described:
+
+\begin{itemize}
+    \item \textbf{Node resources}, \s{bid_node_resources}:
+        \begin{itemize}
+            \item $0$: the requested resources do not match with this node’s resources (at least 1 requirement is not met);
+            \item $1$: the requested resources are a perfect match with this node’s resources.
+        \end{itemize}
+    \item \textbf{Proximity}, \s{bid_proximity}:
+        \begin{itemize}
+            \item $0$: the requesting node is in a remote network (3+ hops) or its \ac{rtt} is above \texttt{RTT\_THRESHOLD\_AVG};
+            \item $0.5$: the requesting node is in a proximate network (1 to 2 hops) or its \ac{rtt} is above \texttt{RTT\_THRESHOLD\_MIN} and below \texttt{RTT\_THRESHOLD\_AVG};
+            \item $1$: the requesting node is in the local network or its \ac{rtt} is below \texttt{RTT\_THRESHOLD\_MIN}.
+        \end{itemize}
+    \item \textbf{Performance history}, \s{bid_performance_history}:
+        \begin{itemize}
+            \item $0$: the saved history of similar requests describe a bad performance;
+            \item $]0,1[$: the saved history of similar requests describe a fine-detail on its performance in a scale from 0 to 1, where 0 is worst, and 1 is better;
+            \item $1$: the saved history of similar requests describe an optimal performance.
+        \end{itemize}
+    \item \textbf{Current node resources}, \s{bid_current_node_resources}:
+        \begin{itemize}
+            \item $[0,1]$: the current evaluation of requirements against the current status of the resources, in a scale from 0 to 1, where 0 is worst, and 1 is better.
+        \end{itemize}
+    \item \textbf{Fairness}, \s{bid_fairness}:
+        \begin{itemize}
+            \item $[0,1]$: the priority of this request, in a scale from 0 to 1, where 0 is worst, and 1 is better. This value must be a percentage of the minimum priority needed in relation to the maximum possible priority.
+        \end{itemize}
+\end{itemize}
+
+About the current node resources, the fourth criterion, this self-assessment must be made according to the following expression, in which \s{R_sym} is the list of requirements with an order. So, consider \s{R_sym} and \s{bid_requirement_cap_at_i} as the resource requirement assessment in \s{bid_item_at_i} order on the list of requirements \s{R_sym}, and the current \s{bid_current_node_resources} assessment will be made by \s{bid_function}:
+
+$$
+\s{bid_current_node_resources} = \s{bid_function} = \left\{ \begin{array}{ll}      
+      \s{bid_requirement_cap}_0 & ,\text{if } \s{cardinal_sym}\s{R_sym} =1\\
+      \s{bid_div_constant} \cdot \s{bid_requirement_cap}_0 + \left(1-\s{bid_div_constant}\right)\cdot\s{bid_function_reduction} & ,\text{if } \s{cardinal_sym}\s{R_sym}>1 \\
+\end{array} \right.
+$$
+
+In the equation above, \s{bid_div_constant} represents a constant factor with which the top prioritized requirement will be valued in relation to the others.
+
+The bid itself, \s{B_sym}, can be seen as an expression of all the criteria above:
+
+$$
+\s{B_sym} = \s{bid_node_resources}\times\frac{\s{bid_proximity}+\s{bid_performance_history}}{2}\times \s{bid_current_node_resources} \times \frac{\s{bid_fairness}}{\s{p_sym}}=\frac{\s{bid_node_resources}\cdot\left(\s{bid_proximity}+\s{bid_performance_history}\right)\cdot \s{bid_current_node_resources}\cdot \s{bid_fairness}}{2\s{p_sym}}\qquad,
+$$
+
+where \s{p_sym} is a value between 1 and the maximum levels of priority as assumed in Rank (as it is standardized, currently, is 8).
+
+The bid estimation operation can be performed using one of both available methods of a \dmresources{} object:
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/data-model-extras/codes/resources-estimate-bid-alternatives.txt}
+
+\subsubsection{The available\_for\_performance() operation}
+
+In this operation one only want to get the information on if a given set of requirements \s{R_sym} is allowed, or not, to perform a reservation in the performant node \s{b_sym} with priority \s{p_sym}. 
+
+\review{To understand the behavior of this method it is critical first to check the documentation regarding reservations and where are they stored.}
+
+In figure~\ref{fig:data-model-resources-afp-operation-1} one can see a representation of a Reservation \s{r_sym} object (simplified), and an overview on the current state of an instance of \dmresources{}, where reservations are stored.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{sections/data-model-extras/figs/resources-afp-operation-1.png}  
+    \caption{Representation of a reservation object (simplified) and the current state of a resources instance.}
+    \label{fig:data-model-resources-afp-operation-1}
+\end{figure}
+
+In such a figure one can see that currently the resources are allocated to four reservations, namely $r_1$, $r_2$, $r_4$, and $r_3$. The resources’ reservations are structured under a list, meaning that there is a correspondent order in which its elements are stored within the container. This being, it should be noticeable that elements within the depicted representation are list in order not only with its contents on the list of requirements $\s{R_sym}_x$, but also in order by priority $\s{p_sym}_x$, where $x$ is the identification of the reservation \s{r_sym}.
+
+Moreover, within the resources’ set of reservations there is a extra space where more reservations could take place, here designated by \s{notRS_sym}, meaning the non-reserved resources. This \enquote{free space} or \enquote{free resources} are uncountable in number, but are finite. Due to this reason, the first verification to perform when a process receives the demand for if a certain list of requirements \s{R_sym} is able to be reserved with priority \s{p_sym} is a check if there is enough length in \s{notRS_sym} to receive \s{R_sym}. If so, then the answer is positive and the process ends here, returning the pointer on where the reservation, created with state \dmreservationstate{}::\texttt{CREATED} exists under the resources’ reservations.
+
+If the length itself of \s{notRS_sym} is not enough to accommodate a new reservation \s{r_sym} (comprised by a list of requirements \s{R_sym} and a priority \s{p_sym}), then the node should assess if any of the already made reservations can be sacrificed if their own priority is lower than the priority \s{p_sym} of \s{r_sym}. If so, then the reservations with the lowest priority available in the resources’ reservations (the ones which leave enough length for the new reservation) will be marked-to-be-replenished, as they will only be replenished when the respective \ac{acc} message is received, creating such a pre-reservation then under the status of \dmreservationstate{}::\texttt{VIRTUALLY\_PRE\_RESERVED}. In such a case, the pointer to the reservation is returned in the method’s execution.
+
+Otherwise, if this latter verification is also false, then the method should quit with no reservation performed, then with a \texttt{null}-equivalent pointer being returned at the end of execution.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/data-model-extras/figs/resources-afp-operation-2.png}  
+    \caption{Operation summary for the execution of available\_for\_performance().}
+    \label{fig:data-model-resources-afp-operation-2}
+\end{figure}
+
+Is not of the responsibility of this method, but if a virtual reservation is done, a list of sacrificed reservations is set and those reservations should only be replenished when the \ac{acc} message for such a \ac{uuid} is received, since until the request reaches the listener (or listeners), there are chances of being rejected. Only when an \ac{acc} comes with such a \ac{uuid} the performant node will know that it is really required to perform such a reservation and have such sacrificed reservations replaced with this new one.
+
+\subsubsection{The replenish\_reservation() operation}
+
+\review{TODO}
+
+\subsubsection{The mark\_reservation() operation}
+
+\review{TODO}
+
+\subsubsection{The reservations() operation}
+
+\review{TODO}
+
+\subsubsection{The reservations\_size() operation}
+
+\review{TODO}
+
+\subsubsection{The Resources private constructor}
+
+This constructor is a private function of a \dmresources{} class that enables one to initialize the \dmresources{} singleton object with some pre-configurations. Do not use this constructor to create new objects of \dmresources{} as this is a singleton class.
+
+To retrieve an instance of a \dmresources{} (only one instance is created), refrain from using this constructor and use the \dmresources{}::\texttt{get\_instance()} operation instead.

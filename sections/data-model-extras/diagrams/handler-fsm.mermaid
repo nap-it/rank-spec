@@ -1,0 +1,24 @@
+%% Rank Data Model (Handler FSM), v0.1.0 rev.A, December 2023
+
+stateDiagram-v2 
+    [*] --> READY
+    READY --> ASSESSING : EAR received
+    ASSESSING --> CLOSED : REF sent 
+    ASSESSING --> PRE_RESERVED : EAR sent
+    ASSESSING --> PRE_RESERVED : MAR sent
+    PRE_RESERVED --> CLOSED : REF received
+    PRE_RESERVED --> RESERVED : ACC received
+    PRE_RESERVED --> RESERVED : EAR received
+    RESERVED --> CLOSED : REF received
+    RESERVED --> REPLENISHING : REP received
+    REPLENISHING --> CLOSED : REF received
+    READY --> AUCTION_BIDDING : MAR received
+    AUCTION_BIDDING --> PRE_RESERVED : BID sent
+    AUCTION_BIDDING --> CLOSED : 0-BID sent
+    READY --> PRESENTING : Request reservation
+    PRESENTING --> PRE_RESERVED : EAR sent
+    PRESENTING --> CLOSED : REF sent
+    PRESENTING --> AUCTION_WAITING : MAR sent
+    AUCTION_WAITING --> PRE_RESERVED : EAR sent
+    AUCTION_WAITING --> CLOSED : REF sent
+    CLOSED --> [*]

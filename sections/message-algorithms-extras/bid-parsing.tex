@@ -1,0 +1,31 @@
+\subsection{Parsing an entering BID Message}
+
+As soon as a \ac{mar} message is sent by a node, other must parse a \ac{bid} message. This section covers such a process. In figure~\ref{fig:bid-parsing-algorithm} it is depicted the parsing and processing flow diagram until a new message is waited for.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/message-algorithms-extras/figs/bid-parsing-algorithm.png}  
+    \caption{Parsing an entering BID message algorithm.}
+    \label{fig:bid-parsing-algorithm}
+\end{figure}
+
+If a node receives a \ac{bid} message it means that a \ac{mar} message has been sent earlier and that the handling handler object is currently in the \dmhandlerstate{}::\texttt{AUCTION\_WAITING} state. Given this, it is important that the current node $\s{b_sym}$ wait some time for all bids to be received, or at least some, to a maximum of \review{AUCT timeout} milliseconds.
+
+For this reason the first two steps to perform under a BID processing routine is to wait for all the bids \algditem{D1}, \review{to which we will call $\s{B_sym}$, and to begin a timer for AUCT timeout} \algditem{D9} that, when reached, stops immediately the waiting time of \algditem{D1}.
+
+After this the cardinal of the $\s{B_sym}$ set, $\#B$, must be checked out \algditem{D2}. If the cardinal is zero, then it means no bid was received in time, so that the requirements can no longer be achieved. For this reason, a \ac{ref} message must be sent to the origin of the \ac{mar} message \algditem{D10} and the handler’s state must be changed to \dmhandlerstate{}::\texttt{CLOSED}, deleting then the \ac{uuid} from the \dmstore{} \algditem{D14}.
+
+Alternatively, if $\s{cardinal_sym}\s{B_sym}>0$, that means that at least one bid have reached the auctioneer node (the current node $\s{b_sym}$ waiting for the bids) \algditem{D3}. In such a case, a two-fold result is placed, depending on the cardinal of the minimum bids in $\s{B_sym}$, $\s{cardinal_sym}\{\text{min}\left(\s{B_sym}\right)\}$ \algditem{D3}:
+
+\begin{enumerate}
+    \item If $\s{cardinal_sym}\{\text{min}\left(\s{B_sym}\right)\}=1$, that means independently of the number of bids received, only one of them is, indeed, the minimum value. In such a case an \ac{ear} message must be sent to the node that gave out such a bid $\s{B_sym}$ \algditem{D11}, which must change its state to \dmhandlerstate{}::\texttt{PRE\_RESERVED}, and a timer should be executed with an \ac{ear} timeout frame \algditem{D12} that, if reached the limit, then it should delete the \ac{uuid} from the \dmstore{} \algditem{D13}.
+    \item If $\s{cardinal_sym}\{\text{min}\left(\s{B_sym}\right)\}>1$, that means that more than a candidate node $\s{bplus_sym}$ has offered a equal bid matching with the minimum value in $\s{B_sym}$. In such a case every one of these nodes are equally optimal to proceed with the requirements list $\s{R_sym}$ admission request towards the listener $\s{L_sym}$. The request should then be sent to all these nodes, but with different \acp{uuid} (denoted $\s{u_sym}$) from the original one, reason why is important to generate new \ac{uuid} (called \s{unew_sym}) for each node $\s{bplus_sym}$ in $\text{min}\left(\s{B_sym}\right)$ \algditem{D4}, saving such a translation pair $\left(\s{u_sym}\rightarrow\s{unew_sym}\right)$ in the \dmtranslationtable{} \algditem{D5}. After this an \ac{ear} message should be sent to each $\s{bplus_sym}$ with the new corresponding $\s{u_sym}$ to that node \algditem{D6}. 
+    
+    Note that this action must change the handler’s state to \dmhandlerstate{}::\texttt{PRE\_RESERVED}. Following, a timer should be executed with an \ac{ear} timeout frame \algditem{D7} that, if reached the limit, then it should delete the \ac{uuid} from the \dmstore{} \algditem{D8}.
+\end{enumerate}
+
+Having completed every stage of this step \algbranch{D}, the routine should be left over to \algbranch{A}, with the handler properly stopped after every ending case \algditem{D6}, \algditem{D11}, and \algditem{D14}.
+
+Below there is an alternative modeling of this behavior in pseudo-code (C++-like).
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/message-algorithms-extras/codes/step-d-pseudocode.txt}

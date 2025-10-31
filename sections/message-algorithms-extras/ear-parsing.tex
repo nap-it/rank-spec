@@ -1,0 +1,45 @@
+\subsection{Parsing an entering EAR Message}
+
+As we left the latter subsection, in \algaitem{A7} the execution is already passed on to the main lifecycle of the executed handler’s thread: in \s{h_sym}’s thread lifecycle. From here several options could be performed, but in this section we are going to reveal the first one: the effects of parsing an \ac{ear} message. In figure~\ref{fig:ear-parsing-algorithm} this process is depicted in a diagram.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/message-algorithms-extras/figs/ear-parsing-algorithm.png}  
+    \caption{Parsing an entering EAR message algorithm.}
+    \label{fig:ear-parsing-algorithm}
+\end{figure}
+
+Passing from \algaitem{A7} to \algbitem{B1} means that the received message was an \ac{ear} message. This way the handler status updates to \dmhandlerstate{}::\texttt{ASSESSING} or \dmhandlerstate{}::\texttt{PRESENTING}. The choice whether to pass to \dmhandlerstate{}::\texttt{ASSESSING} or \dmhandlerstate{}::\texttt{PRESENTING} comes from the triggering part from which a message was given to the Rank process: is this handler triggering a new cascade of admission requests, or is an intermediate node to another cascade? The answer to this question is the reason behind the choice of both handler states.
+
+In sum, one can assume the following:
+
+\begin{itemize}
+    \item If the current node is simply receiving an \ac{ear} message from other node, then the state must change to \dmhandlerstate{}::\texttt{ASSESSING};
+    \item Otherwise, if the current node has just started an \ac{ear} cascade, then its state must be changed to \dmhandlerstate{}::\texttt{PRESENTING}.
+\end{itemize}
+
+For more information on these handler states, please refer to section~\ref{dm:handlerstate} on describing the \dmhandlerstate{} class.
+
+Continuing, as the handler state changed, the first question to be made is if this \ac{ear} message have reached its own destination, i.e., if the current node is the listener to the received admission request \algbitem{B1}. 
+
+If the current node is indeed the listener, then the handler must check first if the listener have enough capabilities to perform the requirements in \s{R_sym}, given the priority \s{p_sym} \algbitem{A11}. \review{For more information on this method, please refer to this method’s description in §7.} If positive, then a reservation of \s{R_sym} could be done in the process’ \dmresources{}, directly without being a pre-reservation first \algbitem{B17}. In such a scenario, the handler is in perfect condition to send an \ac{acc} message to whom sent the \ac{ear} message with the current \ac{uuid} \algbitem{B18} and change its state to \dmhandlerstate{}::\texttt{RESERVED}, stopping the thread \algbitem{B19}. According to the diagram in figure~\ref{fig:ear-parsing-algorithm} one can see that there is no state assigned to this transition when the initial state is \dmhandlerstate{}::\texttt{PRESENTING}, since that would mean that the same node that started the cadence would be the listener itself. This algorithm does not cover the possibility of this to happen. 
+
+Alternatively to \algbitem{B17}, if the listener does not have enough capabilities to perform the list of requirements \s{R_sym} with priority \s{p_sym}, then a \ac{ref} message should be sent to the source of the current \ac{ear} message being handled \algbitem{B12}. This path must lead the handler to change its state to \dmhandlerstate{}::\texttt{CLOSED} and to further delete its \ac{uuid} from the \dmstore{}, destroying the handler at the end \algbitem{B13}.
+
+In case the current node is not the listener to the admission control being processed, then the next check-up is to verify if there is any bid currently waiting in the Store with the current \ac{uuid} \algbitem{B2}. If there is no bid in the \dmstore{}, then the same verification as in \algbitem{B11} must be done, where it will be checked if \s{R_sym} can be performed with priority \s{p_sym} in the current node \algbitem{B3}. From this verification, if the result is negative, then we come back to the exact same procedure as in \algbitem{B12}; otherwise, a pre-reservation must be performed with the current \ac{uuid} in the \dmstore{} \algbitem{B4}.
+
+Independently of coming from \algbitem{B4} or \algbitem{B2}, the next step to the handler to perform is to get all the connections from neighbors who have a way to the listener, a variable that we will call \s{N_sym} \algbitem{B5}.
+
+Proceeding, now the routine for the parsing of the \ac{ear} message reaches a point where the execution simply depends on the cardinal of \s{N_sym}, $\s{cardinal_sym}\s{N_sym}$ \algbitem{B8}:
+
+\begin{enumerate}
+    \item 1. If $\s{cardinal_sym}\s{N_sym}$ is $0$, that means that there is no current connection from the current node to the listener. In such a case a \ac{ref} message should be sent to the origin of the \ac{ear} message \algbitem{B6} and the current handler state must change to \dmhandlerstate{}::\texttt{CLOSED}, as no remainder task needs to be done except deleting the \ac{uuid} from the \dmstore{} \algbitem{B7}.
+    \item 2. If $\s{cardinal_sym}\s{N_sym}$ is $1$, that means that there is only one node $\s{bplus_sym}$ capable of connecting the current node $\s{b_sym}$ to the listener $\s{L_sym}$. In such a case an \ac{ear} message needs to be sent over to $\s{bplus_sym}$ \algbitem{B9} and the handler’s state must change to \dmhandlerstate{}::\texttt{PRE\_RESERVED}, independently of the latest state. In this process a timer should be executed with an \ac{ear} timeout frame \algbitem{B10} that, if reached the limit, then it should delete the \ac{uuid} from the \dmstore{} \algbitem{B11}.
+    \item 3. If $\s{cardinal_sym}\s{N_sym}\geq2$, that means that there are two or more paths towards the listener ($\s{bplusnext_sym} \rightarrow \s{L_sym}$), from the current node $\s{b_sym}$. In this case a similar behavior occurs from the latter case, but with \ac{mar} messages. A \ac{mar} message is sent to each $\s{bplusnext_sym}$ on $\s{bplusnext_sym} \rightarrow \s{L_sym}$ paths, carrying the same information as the \ac{ear} message originally brought to $\s{b_sym}$ \algbitem{B14}. With this step the state changes from \dmhandlerstate{}::\texttt{ASSESSING} to \dmhandlerstate{}::\texttt{PRE\_RESERVED}, or from \dmhandlerstate{}::\texttt{PRESENTING} to \dmhandlerstate{}::\texttt{AUCTION\_WAITING}. In this process a timer should be executed with an \ac{mar} timeout frame \algbitem{B15} that, if reached the limit, then it should delete the \ac{uuid} from the \dmstore{} \algbitem{B16}.
+\end{enumerate}
+
+Having completed every stage of this step B, the routine should be left over to A, with the handler properly stopped after every ending case \algbitem{B7}, \algbitem{B11}, \algbitem{B16}, \algbitem{B13}, and \algbitem{B19}.
+
+Below there is an alternative modeling of this behavior in pseudo-code (C++-like).
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/message-algorithms-extras/codes/step-b-pseudocode.txt}

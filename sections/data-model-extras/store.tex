@@ -1,0 +1,18 @@
+\subsection{The Store Structure} \label{dm:store}
+
+The \dmstore{} is a data structure that maps universally-unique identifiers of requests with their own handlers. As it can be seen as a main database structure for the rank process in a given node, its contents reflect the current set of processes being handled. 
+
+Figure~\ref{fig:data-model-store-main} depicts its class diagram.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.3\linewidth]{sections/data-model-extras/figs/store-main.png}
+    \caption{The class diagram for the \dmstore{} structure.}
+    \label{fig:data-model-store-main}
+\end{figure}
+
+This structure is equivalent, in a C++-like representation, to the following statement:
+
+\begin{minted}{cpp}
+typedef std::map<UUIDv4, Handler> Store;
+\end{minted}

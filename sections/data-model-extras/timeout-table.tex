@@ -1,0 +1,19 @@
+\subsection{The TimeoutTable Structure} \label{dm:timeouttable}
+
+The \dmtimeouttable{} is a data structure that maps \aclp{uuid} of requests that are attempting to perform a transaction, with their corresponding timeout handler specification as an object of type \dmtimeouthandlerspec{}. 
+
+Figure~\ref{fig:data-model-timeouttable-main} depicts its class diagram.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.3\linewidth]{sections/data-model-extras/figs/timeouttable-main.png}
+    \caption{The class diagram for the \dmtimeouttable{} structure.}
+    \label{fig:data-model-timeouttable-main}
+\end{figure}
+
+This structure is equivalent, in a C++-like representation, to the following statement:
+
+\begin{minted}{cpp}
+typedef std::map<UUIDv4, TimeoutHandlerSpec> TimeoutTable;
+\end{minted}
+

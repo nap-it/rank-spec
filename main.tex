@@ -1,0 +1,125 @@
+\documentclass[twoside,a4paper]{article}
+
+\usepackage{graphicx} 
+\usepackage[scaled]{helvet}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{acro}
+\acsetup{list/display=all, list/heading=none}
+\input{vars/acronyms}
+\input{vars/symbols}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{minted}
+\usemintedstyle{bw}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{csquotes}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{siunitx}
+
+\newcommand*{\blankpage}{%
+\vspace*{\fill}
+{\centering This page was intentionally left blank.\par}
+\vspace{\fill}}
+\makeatletter
+\renewcommand*{\cleardoublepage}{\clearpage\if@twoside \ifodd\c@page\else
+\blankpage
+\thispagestyle{empty}
+\newpage
+\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+\newcommand{\mytitle}{Rank Protocol Specification, v0.1.0}
+
+\input{sections/data-model-extras/data-model-references}
+
+\renewcommand\familydefault{\sfdefault}
+
+\title{\mytitle}
+\author{Rui Lopes}
+\date{\textit{Draft} - January 2024}
+
+% Definition of titlepage, by redefining maketitle command.
+\makeatletter         
+\def\@maketitle{
+\raggedright
+\begin{center}
+{\Large \bfseries \sffamily \@title }\\[4ex] 
+{\large  \@author}\\[4ex] 
+\@date\\[8ex]
+\vfill
+\includegraphics[width=0.1\linewidth]{figs/logo/nap_logo.png}
+\end{center}}
+\makeatother
+
+\usepackage{tikz}
+\newcommand\circled[3]{%
+    \tikz[baseline=(char.base)]{
+        \node[shape=circle, fill=#1, inner sep=0pt, text width=8pt, align=center]
+            (char) {\textcolor{#2}{\normalfont{\sffamily\bfseries\scriptsize #3}}};
+    }%
+}
+
+\newcommand\roundedrect[3]{%
+    \tikz[baseline=(char.base)]{
+        \node[draw, rounded corners, fill=#1, inner sep=2pt, align=center]
+            (char) {\textcolor{#2}{\normalfont{\sffamily\bfseries\scriptsize #3}}};
+    }%
+}
+
+\newcommand\algtext[1]{%
+    \roundedrect{white}{black}{#1}%
+}
+
+\newcommand\algbranch[1]{%
+    \circled{black}{white}{#1}%
+}
+
+\newcommand\s[1]{%
+    \acs{#1}%
+}
+
+\newcommand\review[1]{%
+    \textcolor{red}{#1}%
+}
+
+\input{sections/message-algorithms-extras/message-algorithms-references}
+
+\begin{document}
+\raggedright        % Prevent LaTeX to justify text without justifying me why...
+
+\pagestyle{fancy}
+%... then configure it.
+\fancyhead{} % clear all header fields
+\fancyfoot{} % clear all footer fields
+\fancyfoot[LE,RO]{\mytitle}
+\fancyfoot[LO,RE]{\thepage}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+\input{sections/scope}
+\input{sections/terms-and-definitions}
+\input{sections/symbols}
+\input{sections/additional-information}
+\cleardoublepage
+\input{sections/overview}
+\cleardoublepage
+\input{sections/protocol-messages}
+\cleardoublepage
+\input{sections/message-algorithms}
+\cleardoublepage
+\input{sections/data-model}
+\cleardoublepage
+\input{sections/timeouts}
+
+\end{document}

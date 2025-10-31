@@ -1,0 +1,12 @@
+%% Rank Data Model (Process FSM), v0.1.0 rev.A, December 2023
+
+stateDiagram 
+direction LR
+
+[*] --> not_running : on start
+not_running --> running : execute()
+running --> not_running : stop()
+not_running --> not_running : stop()
+running --> running : execute()
+running --> [*] : on destroy
+not_running --> [*] : on destroy

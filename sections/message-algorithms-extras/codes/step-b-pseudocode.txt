@@ -1,0 +1,75 @@
+EAR ear_message = dynamic_cast<EAR>(message);   // %beginning of \algbranch{B} from \algaitem{A7}%
+
+if (is_me(ear_message.listener())) {    // %\algbitem{B1}%
+	int* pos = available_for_performance(ear_message.payload(), 
+                                         ear_message.priority()); // %\algbitem{B11}%
+
+	if (pos != null) { 
+		reserve(*pos, ear_message.payload(), uuid);   // %\algbitem{B17}%
+		ACC acc = ACC(uuid);
+		send(ear_message.source_address(), acc);    // %\algbitem{B18}%
+		state = HandlerState::RESERVED;
+		stop();   // %\algbitem{B19}%
+	} else {
+		REF ref = REF(uuid);  
+		send(ear_message.source_address(), ref);  // %\algbitem{B12}%
+		state = HandlerState::CLOSED;
+		store.erase(uuid);    // %\algbitem{B13}%
+		stop();
+	}
+} else {
+	if (!store.contains(uuid).for_each().is_bid()) {   // %\algbitem{B2}%
+		int* pos = available_for_performance(ear_message.payload(), 
+                                             ear_message.priority());   // %\algbitem{B3}%
+
+		if (pos != null) {
+			pre_reserve(*pos, ear_message.payload(), uuid);  // %\algbitem{B4}%
+		} else {
+			REF ref = REF(uuid);
+			send(ear_message.source_address(), ref); // %\algbitem{B12}%
+			state = HandlerState::CLOSED;
+			store.erase(uuid);   // %\algbitem{B13}%
+			stop();
+		}
+	}
+
+	std::vector<Neighbor> neighbors = get_connections_to(listener);    // %\algbitem{B5}%
+	switch (neighbors.size()) {    // %\algbitem{B8}%
+		case 0: {
+			REF ref = REF(uuid);
+			send(ear_message.source_address(), ref); // %\algbitem{B6}%
+			state = HandlerState::CLOSED;
+			store.erase(uuid);   // %\algbitem{B7}%
+			stop();
+			break;
+		}
+		case 1: { 
+			EAR ear = EAR(ear_message);
+			send(neighbors.at(0), ear);  // %\algbitem{B9}%
+			state = HandlerState::PRE_RESERVED;
+			bool reached = start_timer(EAR_TIMEOUT); // %\algbitem{B10}%
+			if (reached) {   // %\algbitem{B11}%
+				store.erase(uuid);
+				state = HandlerState::CLOSED;
+			}
+			stop();
+			break;
+		}
+		default: {
+			MAR mar = MAR(ear_message);
+			for (const auto& neighbor : neighbors) { // %\algbitem{B14}%
+				send(neighbor.address(), mar);
+			}
+			state = (state == HandlerState::ASSESSING) ? 
+                                 HandlerState::PRE_RESERVED : 
+                                 HandlerState::AUCTION_WAITING;
+			bool reached = start_timer(MAR_TIMEOUT); // %\algbitem{B15}%
+			if (reached) {   // %\algbitem{B16}%
+				store.erase(uuid);
+				state = HandlerState::CLOSED;
+			}
+			stop();
+			break;
+		}
+	}
+}

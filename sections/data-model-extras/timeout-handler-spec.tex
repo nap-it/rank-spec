@@ -1,0 +1,65 @@
+\subsection{The TimeoutHandlerSpec Structure} \label{dm:timeouthandlerspec}
+
+Each timeout-controllable transaction created by the \dmtimeouthandler{} in the \dmtimeouttable{} is a new specification of a timeout that is of \dmtimeouthandlerspec{} type. This class shapes such a specification and retrieves the functions needed for the current transaction being considered during the timeout period.
+
+Figure~\ref{fig:data-model-timeouthandlerspec-main} shows a representation of such a class within the context of a class diagram.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.3\linewidth]{sections/data-model-extras/figs/timeouthandlerspec-main.png}
+    \caption{The class diagram for the \dmtimeouthandlerspec{} structure.}
+    \label{fig:data-model-timeouthandlerspec-main}
+\end{figure}
+
+Each \dmtimeouthandlerspec{} object has a proper threading mechanism, since each one of these mechanisms must be able to initiate and terminate independently of other portions of the protocol. Nonetheless, and in comparison with other classes carrying a similar threading mechanism, this class is not singleton.
+
+In tables~\ref{tab:dm-timeouthandlerspec-a}~and~\ref{tab:dm-timeouthandlerspec-o} one can verify its attributes and operations, respectively.
+
+\begin{table}
+\caption{Rank's \texttt{TimeoutHandlerSpec} Attributes}
+\label{tab:dm-timeouthandlerspec-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{waiting\_time} & \texttt{unsigned int} & The sampling rate (in milliseconds) with which the main threading function is performed. \\\midrule
+\texttt{running} & \texttt{bool} & A flag representing if the object's main thread is functioning or not. \\\midrule
+\texttt{thread} & \texttt{Thread} & The main threading object. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{TimeoutHandlerSpec} Operations}
+\label{tab:dm-timeouthandlerspec-o}
+\begin{tabularx}{\columnwidth}{XlX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{execute} & \texttt{<return value>} & \texttt{\dmtimeouthandler{}*} \\\midrule
+\texttt{stop} & \texttt{<return value>} & \texttt{\dmtimeouthandler{}*} \\\midrule
+\texttt{is\_running} & \texttt{<return value>} & \texttt{bool} \\\midrule
+\texttt{lifecycle} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{\dmtimeouthandlerspec{}} & \texttt{<constructor>} & \texttt{\dmtimeouthandlerspec{}} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+The following sub clauses provide details on the operations:
+
+\subsubsection{The execute() operation}
+
+Text
+
+\subsubsection{The stop() operation}
+
+Text
+
+\subsubsection{The is\_running() operation}
+
+Text
+
+\subsubsection{The lifecycle() operation}
+
+Text
+
+\subsubsection{The TimeoutHandlerSpec constructor}
+
+Text
+

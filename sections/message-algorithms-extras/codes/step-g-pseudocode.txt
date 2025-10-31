@@ -1,0 +1,31 @@
+REP rep_message = dynamic_cast<REP>(message);   // %beginning of \algbranch{G} from \algaitem{A7}%
+
+if (is_me(rep_message.listener())) {    // %\alggitem{G1}%
+	REF ref = REF();
+	send(rep_message.uuid());   // %\alggitem{G5}%
+	state = HandlerState::CLOSED;
+	store.erase(rep_message.uuid());   // %\alggitem{G7}%
+	stop();
+} else {
+	if (store.contains(uuid)) {    // %\alggitem{G2}%
+		REP rep = REP(uuid);
+		send(rep_message.listener(), rep);  // %\alggitem{G3}%
+
+		bool reached = start_timer(REP_TIMEOUT);  // %\alggitem{G4}%
+		if (reached) {    
+			if (translation_table.contains(uuid)) {  // %\alggitem{G8}%
+				uuid = translation_table.get_from(rep_message.uuid());
+				translation_table.erase(rep_message.uuid());    // %\alggitem{G9}%
+			}
+			REF ref = REF(uuid);
+			send(ref.uuid(), ref);  // %\alggitem{G10}%
+			state = HandlerState::CLOSED;
+			store.erase(uuid);   // %\alggitem{G11}%
+		}
+
+		stop();
+	} else {   // %\alggitem{G6}%
+		stop();
+		return;
+	}
+}

@@ -1,0 +1,58 @@
+%% Rank Data Model (Process), v0.1.0 rev.C, January 2024
+
+classDiagram 
+	class Process {
+        <<singleton>>
+		+static Process* get_instance()
+		+bool store(const& Handler handler)
+        +void delete_handler(const UUIDv4& id)
+        +Handler* create_handler(const UUIDv4& id)
+        +Handler* suspend_handler(const UUIDv4& id)
+        +Handler* resume_handler(const UUIDv4& id)
+        +Handler* get_handler(const UUIDv4& id)
+        +HandlerState get_handler_state(const UUIDv4& id)
+        +bool is_uuid_in_store(const UUIDv4& id)
+		+Header parse_as_message_header(const char* data)
+        +MessageType parse_as_message_type(const char* data)
+        +UUIDv4 parse_as_message_uuid(const char* data)
+		+Process* execute()
+		+Process* stop()
+		+bool is_running()
+		+void lifecycle()
+        +~Process()
+        -Process()
+        -Resouces* resources
+		-TimeoutHandler* timeout_handler
+		-Store store
+        -Mutex* store_mutex
+		-TranslationTable translation_table
+        -Mutex* translation_table_mutex
+		-unsigned int waiting_time = 1000
+		-bool running = false
+		-Thread thread
+	}
+
+	class TranslationTable {
+		<<map>>
+	}
+
+	class TimeoutHandler {
+        <<singleton>>
+    }
+
+	class Resources {
+        <<singleton>>
+	}
+
+	class Store {
+		<<map>>
+	}
+
+    Process "1" *-- "1" TimeoutHandler
+	Process "1" *-- "1" Store
+	Process "1" *-- "1" TranslationTable
+	Process "1" *-- "1" Resources
+
+
+
+    

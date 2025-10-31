@@ -1,0 +1,34 @@
+%% Rank Data Model (TimeoutHandler), v0.1.0 rev.C, January 2024
+
+classDiagram 
+
+class TimeoutHandler {
+    <<singleton>>
+    -TimeoutTable table
+    -unsigned int waiting_time = 1000
+    -bool running = false
+    -Thread thread
+    +void initiate_timeout(Handler* handler)
+    +void terminate_timeout(Handler* handler)
+    +static TimeoutHandler* get_instance()
+    +TimeoutHandler* execute()
+    +TimeoutHandler* stop()
+    +bool is_running()
+    #void lifecycle()
+    -TimeoutHandler()
+}
+
+class TimeoutTable {
+    <<map>>
+}
+
+class Process {
+    <<singleton>>
+}
+
+class Handler
+
+Process *-- TimeoutHandler
+TimeoutHandler *-- TimeoutTable
+
+Handler *.. TimeoutHandler : has a pointer to

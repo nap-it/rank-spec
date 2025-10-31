@@ -1,0 +1,22 @@
+%% Rank Data Model (RequestingCapabilities), v0.1.0 rev.C, January 2024
+
+classDiagram
+
+class Reservation 
+
+class Capabilities { <<interface>> }
+
+class RequestingCapabilities {
+    +RequestingCapabilities()
+    +RequestingCapabilities(const json& yang_document) 
+    +void map < unsigned int8, pair~CapabilityItemType, any&~ > ordered_items() 
+    +void add_item(pair~CapabilityItemType, any&~& item, unsigned int8 place) 
+    +void downgrade_item(unsigned int8 place, unsigned int8 to_place = UINT8_MAX) 
+    +void upgrade_item(unsigned int8 place, unsigned int8 to_place = UINT8_MIN) 
+    +const pair~CapabilityItemType, any&~& get_item(unsigned int8 place) 
+    +void remove_item(unsigned int8 place)
+    -map < unsigned int8, pair~CapabilityItemType, any&~ > ordered_items
+}
+
+Reservation *-- RequestingCapabilities
+Capabilities <|-- RequestingCapabilities : conforms to

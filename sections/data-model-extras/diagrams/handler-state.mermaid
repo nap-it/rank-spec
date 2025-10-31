@@ -1,0 +1,19 @@
+%% Rank Data Model (HandlerState), v0.1.0 rev.A, December 2023
+
+classDiagram
+	class Handler
+	
+	class HandlerState {
+		<<enumeration>>
+		READY
+		PRESENTING
+		AUCTION_BIDDING
+		AUCTION_WAITING
+		ASSESSING
+		PRE_RESERVED
+		RESERVED
+		REPLENISHING
+		CLOSED
+	}
+
+	Handler *-- HandlerState

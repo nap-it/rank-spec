@@ -1,0 +1,504 @@
+\subsection{The Message Structure} \label{dm:message}
+
+A \dmmessage{} is a structure representing a rank message, mainly composed by a header and its body, as described earlier in section~\ref{sec:protocol-messages}.
+
+This \dmmessage{} structure can be then specialized into several Rank \dmmessagetype{}s, as shown in figure~\ref{fig:data-model-message-main}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/data-model-extras/figs/message-main.png}
+    \caption{The class diagram for the \dmmessage{} structure.}
+    \label{fig:data-model-message-main}
+\end{figure}
+
+This structure is a very simple structure, as it is a top-level aggregator class for other components to be placed in. Consider a \dmmessage{} as an abstract class whose final objective is to concatenate a \dmheader{} with a proper sub-type message such as an \dmear{}, \dmmar{}, \dmbid{}, \dmacc{}, \dmref{} or \dmrep{} message.
+
+A message by itself only have two attributes, one of them that must be updated whilst a \dmmessage{} object is being constructed by one of its sub-types: the \texttt{length} attribute.
+
+\begin{table}
+\caption{Rank's \texttt{Message} Attributes}
+\label{tab:dm-message-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{length} & \texttt{size\_t} &  \\
+\texttt{header} & \texttt{\dmheader{}} &  \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{Message} Operations}
+\label{tab:dm-message-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{header} & \texttt{<return value>} & \texttt{void} \\
+\texttt{} & \texttt{header} & \texttt{\dmheader{}} \\
+\texttt{header} & \texttt{<return value>} & \texttt{void} \\
+\texttt{} & \texttt{marshalled\_data} & \texttt{const char*} \\
+\texttt{version} & \texttt{<return value>} & \texttt{unsigned int8} \\
+\texttt{type} & \texttt{<return value>} & \texttt{\dmmessagetype{}} \\
+\texttt{uuid} & \texttt{<return value>} & \texttt{UUIDv4} \\
+\texttt{new\_prototype} & \texttt{<return value>} & \texttt{\dmheader{}} \\
+\texttt{} & \texttt{marhsalled\_data} & \texttt{const char*} \\
+\texttt{Message} & \texttt{<constructor>} & \texttt{\dmmessage{}} \\
+\texttt{} & \texttt{type} & \texttt{const \dmmessagetype{}\&} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+The following sub clauses provide details on the structures and operations:
+
+\subsubsection{The Message Header Structure} \label{dm:header}
+
+This structure represents the common header among all Rank messages. A class diagram for this concept can be seen in figure~\ref{fig:data-model-header-main}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.35\linewidth]{sections/data-model-extras/figs/header-main.png}
+    \caption{The class diagram for the \dmheader{} structure.}
+    \label{fig:data-model-header-main}
+\end{figure}
+
+This structure attempts to directly represent the constitution of a Rank header, as shown in section~\ref{sec:protocol-messages}. A \dmheader{} object is then comprised of the following attributes:
+
+\begin{table}
+\caption{Rank's \texttt{Header} Attributes}
+\label{tab:dm-header-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{version} & \texttt{unsigned int8} &  \\
+\texttt{type} & \texttt{\dmmessagetype{}} &  \\
+\texttt{reserved\_field} & \texttt{unsigned int8} &  \\
+\texttt{uuid} & \texttt{UUIDv4} &  \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{Header} Operations}
+\label{tab:dm-header-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{size} & \texttt{<return value>} & \texttt{size\_t} \\
+\texttt{marshall} & \texttt{<return value>} & \texttt{const char*} \\
+\texttt{Header} & \texttt{<constructor>} & \texttt{\dmheader{}} \\
+\texttt{} & \texttt{type} & \texttt{const \dmmessagetype{}\&} \\
+\texttt{Header} & \texttt{<constructor>} & \texttt{\dmheader{}} \\
+\texttt{} & \texttt{marshalled\_data} & \texttt{const char*} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{The Message Type Enumeration} \label{dm:messagetype}
+
+This is an enumeration defining the type of a message, as depicted in figure~\ref{fig:data-model-messagetype-main}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.15\linewidth]{sections/data-model-extras/figs/messagetype-main.png}
+    \caption{The class diagram for the \dmmessagetype{} structure.}
+    \label{fig:data-model-messagetype-main}
+\end{figure}
+
+A \dmmessagetype{} attempts to represent the type of message that is then added to one of the fields in a \dmmessage{} object. Note that this field is represented by an enumeration, but its direct field in the Rank-defined message in section~\ref{sec:protocol-messages} states that there is only a set of 4 bits to do so, in a way that only values from 0 to 15 should be considered valid (meaning that currently not more than 16 types of messages can be created).
+
+Note that in case more than 16 types of messages are created, the behavior should be considered as unexpected.
+
+\subsubsection{The Message's header() operation}
+
+Text
+
+\subsubsection{The Message's new\_prototype() operation}
+
+Text
+
+\subsubsection{The Message's version() operation}
+
+Text
+
+\subsubsection{The Message's type() operation}
+
+Text
+
+\subsubsection{The Message's uuid() operation}
+
+Text
+
+\subsubsection{The Message's public constructor}
+
+Text
+
+% ----
+
+\subsection{The EAR Message Structure} \label{dm:ear}
+
+An \dmear{} message is a structure representing an \ac{ear} Rank message, as an extension to the \dmmessage{} structure with more specialized attributes and methods to handle features of exclusive admission requests.
+
+This structure is very simple structure made out of constructors and getters as depicted in figure~\ref{fig:data-model-ear-message-main}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.95\linewidth]{sections/data-model-extras/figs/ear-message-main.png}
+    \caption{The class diagram for the \dmear{} message structure.}
+    \label{fig:data-model-ear-message-main}
+\end{figure}
+
+A \dmear{} class has the following attributes in table~\ref{tab:dm-ear-message-a}, and operations in table~\ref{tab:dm-ear-message-o}.
+
+\begin{table}
+\caption{Rank's \texttt{EAR} Message Attributes}
+\label{tab:dm-ear-message-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{priority} & \texttt{unsigned int8} & The priority value matching with the PCP scale as detailed in QoS standards. \\\midrule
+\texttt{listener\_length} & \texttt{unsigned int8} & The length of the listener identification. \\\midrule
+\texttt{reserved} & \texttt{unsigned int8} & This field is supposed to be all zeroed. \\\midrule
+\texttt{listener\_id} & \texttt{unsigned int8*} & The identification of the listener. \\\midrule
+\texttt{payload\_length} & \texttt{unsigned int16} & The length of the \acs{ear}'s payload field. \\\midrule
+\texttt{payload} & \texttt{unsigned int8*} & The body of the packet itself. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{EAR} Message Operations}
+\label{tab:dm-ear-message-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{requirements} & \texttt{<return value>} & \texttt{vector~\dmrequestingcapabilities{}~} \\\midrule
+\texttt{expand\_listener\_length} & \texttt{<return value>} & \texttt{unsigned int8} \\
+\texttt{} & \texttt{length} & \texttt{unsigned int8} \\\midrule
+\texttt{priority} & \texttt{<return value>} & \texttt{unsigned int8} \\\midrule
+\texttt{listener\_length} & \texttt{<return value>} & \texttt{unsigned int8} \\\midrule
+\texttt{listener\_id} & \texttt{<return value>} & \texttt{unsigned int8*} \\\midrule
+\texttt{payload\_length} & \texttt{<return value>} & \texttt{unsigned int16} \\\midrule
+\texttt{payload} & \texttt{<return value>} & \texttt{unsigned int8*} \\\midrule
+\texttt{EAR} & \texttt{<constructor>} & \texttt{\dmear{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{priority} & \texttt{unsigned int8} \\
+\texttt{} & \texttt{listener\_length} & \texttt{unsigned int8} \\
+\texttt{} & \texttt{listener\_id} & \texttt{unsigned int8*} \\
+\texttt{} & \texttt{payload\_length} & \texttt{unsigned int16} \\
+\texttt{} & \texttt{payload} & \texttt{unsigned int8*} \\\midrule
+\texttt{EAR} & \texttt{<constructor>} & \texttt{\dmear{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{marshalled\_data} & \texttt{const char*} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{The EAR Message's requirements() operation}
+
+\review{TODO}
+
+\subsubsection{The EAR Message's expand\_listener\_length() operation}
+
+\review{TODO}
+
+\subsubsection{The EAR Message's priority() operation}
+
+\review{TODO}
+
+\subsubsection{The EAR Message's listener\_length() operation}
+
+\review{TODO}
+
+\subsubsection{The EAR Message's listener\_id() operation}
+
+\review{TODO}
+
+\subsubsection{The EAR Message's payload\_length() operation}
+
+\review{TODO}
+
+\subsubsection{The EAR Message's payload() operation}
+
+\review{TODO}
+
+\subsubsection{The EAR Message's public constructors}
+
+\review{TODO}
+
+% ----
+
+\subsection{The MAR Message Structure} \label{dm:mar}
+
+An \dmmar{} message is a structure representing an \ac{mar} Rank message, as an extension to the \dmmessage{} structure with more specialized attributes and methods to handle features of multiple admission requests.
+
+This structure is very simple structure made out of constructors and getters as depicted in figure~\ref{fig:data-model-mar-message-main}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.95\linewidth]{sections/data-model-extras/figs/mar-message-main.png}
+    \caption{The class diagram for the \dmmar{} message structure.}
+    \label{fig:data-model-mar-message-main}
+\end{figure}
+
+A \dmmar{} class has the following attributes in table~\ref{tab:dm-mar-message-a}, and operations in table~\ref{tab:dm-mar-message-o}.
+
+\begin{table}
+\caption{Rank's \texttt{MAR} Message Attributes}
+\label{tab:dm-mar-message-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{priority} & \texttt{unsigned int8} & The priority value matching with the PCP scale as detailed in QoS standards. \\\midrule
+\texttt{listener\_length} & \texttt{unsigned int8} & The length of the listener identification. \\\midrule
+\texttt{reserved} & \texttt{unsigned int8} & This field is supposed to be all zeroed. \\\midrule
+\texttt{listener\_id} & \texttt{unsigned int8*} & The identification of the listener. \\\midrule
+\texttt{payload\_length} & \texttt{unsigned int16} & The length of the \acs{ear}'s payload field. \\\midrule
+\texttt{payload} & \texttt{unsigned int8*} & The body of the packet itself. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{MAR} Message Operations}
+\label{tab:dm-mar-message-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{requirements} & \texttt{<return value>} & \texttt{vector~\dmrequestingcapabilities{}~} \\\midrule
+\texttt{expand\_listener\_length} & \texttt{<return value>} & \texttt{unsigned int8} \\
+\texttt{} & \texttt{length} & \texttt{unsigned int8} \\\midrule
+\texttt{priority} & \texttt{<return value>} & \texttt{unsigned int8} \\\midrule
+\texttt{listener\_length} & \texttt{<return value>} & \texttt{unsigned int8} \\\midrule
+\texttt{listener\_id} & \texttt{<return value>} & \texttt{unsigned int8*} \\\midrule
+\texttt{payload\_length} & \texttt{<return value>} & \texttt{unsigned int16} \\\midrule
+\texttt{payload} & \texttt{<return value>} & \texttt{unsigned int8*} \\\midrule
+\texttt{MAR} & \texttt{<constructor>} & \texttt{\dmmar{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{priority} & \texttt{unsigned int8} \\
+\texttt{} & \texttt{listener\_length} & \texttt{unsigned int8} \\
+\texttt{} & \texttt{listener\_id} & \texttt{unsigned int8*} \\
+\texttt{} & \texttt{payload\_length} & \texttt{unsigned int16} \\
+\texttt{} & \texttt{payload} & \texttt{unsigned int8*} \\\midrule
+\texttt{MAR} & \texttt{<constructor>} & \texttt{\dmmar{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{marshalled\_data} & \texttt{const char*} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{The MAR Message's requirements() operation}
+
+\review{TODO}
+
+\subsubsection{The MAR Message's expand\_listener\_length() operation}
+
+\review{TODO}
+
+\subsubsection{The MAR Message's priority() operation}
+
+\review{TODO}
+
+\subsubsection{The MAR Message's listener\_length() operation}
+
+\review{TODO}
+
+\subsubsection{The MAR Message's listener\_id() operation}
+
+\review{TODO}
+
+\subsubsection{The MAR Message's payload\_length() operation}
+
+\review{TODO}
+
+\subsubsection{The MAR Message's payload() operation}
+
+\review{TODO}
+
+\subsubsection{The MAR Message's public constructors}
+
+\review{TODO}
+
+% ----
+
+\subsection{The BID Message Structure} \label{dm:bid}
+
+An \dmbid{} message is a structure representing an \ac{bid} Rank message, as an extension to the \dmmessage{} structure with more specialized attributes and methods to handle features of bids.
+
+This structure is very simple structure made out of constructors and getters as depicted in figure~\ref{fig:data-model-bid-message-main}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/data-model-extras/figs/bid-message-main.png}
+    \caption{The class diagram for the \dmbid{} message structure.}
+    \label{fig:data-model-bid-message-main}
+\end{figure}
+
+A \dmbid{} class has the following attributes in table~\ref{tab:dm-bid-message-a}, and operations in table~\ref{tab:dm-bid-message-o}.
+
+\begin{table}
+\caption{Rank's \texttt{BID} Message Attributes}
+\label{tab:dm-bid-message-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{value} & \texttt{float} & The bidding value. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{BID} Message Operations}
+\label{tab:dm-bid-message-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{value} & \texttt{<return value>} & \texttt{float} \\
+\texttt{BID} & \texttt{<constructor>} & \texttt{\dmbid{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{value} & \texttt{float} \\
+\texttt{BID} & \texttt{<constructor>} & \texttt{\dmbid{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{marshalled\_data} & \texttt{const char*} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{The BID Message's value() operation}
+
+\review{TODO}
+
+\subsubsection{The BID Message's public constructors}
+
+\review{TODO}
+
+% ----
+
+\subsection{The ACC Message Structure} \label{dm:acc}
+
+An \dmacc{} message is a structure representing an \ac{acc} Rank message, as an extension to the \dmmessage{} structure with more specialized attributes and methods to handle features of accepting sessions.
+
+This structure is very simple structure made out of constructors and getters as depicted in figure~\ref{fig:data-model-acc-message-main}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/data-model-extras/figs/acc-message-main.png}
+    \caption{The class diagram for the \dmacc{} message structure.}
+    \label{fig:data-model-acc-message-main}
+\end{figure}
+
+A \dmacc{} class has the following operations in table~\ref{tab:dm-acc-message-o}.
+
+\begin{table}
+\caption{Rank's \texttt{ACC} Message Operations}
+\label{tab:dm-acc-message-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{ACC} & \texttt{<constructor>} & \texttt{\dmacc{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{ACC} & \texttt{<constructor>} & \texttt{\dmacc{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{marshalled\_data} & \texttt{const char*} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{The ACC Message's public constructors}
+
+\review{TODO}
+
+% ----
+
+\subsection{The REF Message Structure} \label{dm:ref}
+
+An \dmref{} message is a structure representing an \ac{ref} Rank message, as an extension to the \dmmessage{} structure with more specialized attributes and methods to handle features of refusing sessions.
+
+This structure is very simple structure made out of constructors and getters as depicted in figure~\ref{fig:data-model-ref-message-main}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/data-model-extras/figs/ref-message-main.png}
+    \caption{The class diagram for the \dmref{} message structure.}
+    \label{fig:data-model-ref-message-main}
+\end{figure}
+
+A \dmref{} class has the following operations in table~\ref{tab:dm-ref-message-o}.
+
+\begin{table}
+\caption{Rank's \texttt{REF} Message Operations}
+\label{tab:dm-ref-message-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{REF} & \texttt{<constructor>} & \texttt{\dmref{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{REF} & \texttt{<constructor>} & \texttt{\dmref{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{marshalled\_data} & \texttt{const char*} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{The REF Message's public constructors}
+
+\review{TODO}
+
+% ----
+
+\subsection{The REP Message Structure} \label{dm:rep}
+
+An \dmrep{} message is a structure representing an \ac{rep} Rank message, as an extension to the \dmmessage{} structure with more specialized attributes and methods to handle features of replenishing reservations.
+
+This structure is very simple structure made out of constructors and getters as depicted in figure~\ref{fig:data-model-rep-message-main}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.95\linewidth]{sections/data-model-extras/figs/rep-message-main.png}
+    \caption{The class diagram for the \dmrep{} message structure.}
+    \label{fig:data-model-rep-message-main}
+\end{figure}
+
+A \dmrep{} class has the following attributes in table~\ref{tab:dm-rep-message-a}, and operations in table~\ref{tab:dm-rep-message-o}.
+
+\begin{table}
+\caption{Rank's \texttt{REP} Message Attributes}
+\label{tab:dm-rep-message-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{listener\_length} & \texttt{unsigned int8} & The length of the listener identification.  \\\midrule
+\texttt{listener} & \texttt{unsigned int8*} & The identification of the listener.  \\\midrule
+\texttt{reserved} & \texttt{unsigned int8} & This field is supposed to be all zeroed. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{REP} Message Operations}
+\label{tab:dm-rep-message-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{expand\_listener\_length} & \texttt{<return value>} & \texttt{unsigned int8} \\
+\texttt{} & \texttt{length} & \texttt{unsigned int8} \\\midrule
+\texttt{listener\_length} & \texttt{<return value>} & \texttt{unsigned int8} \\\midrule
+\texttt{listener} & \texttt{<return value>} & \texttt{unsigned int8*} \\\midrule
+\texttt{reserved} & \texttt{<return value>} & \texttt{unsigned int8} \\\midrule
+\texttt{REP} & \texttt{<constructor>} & \texttt{\dmrep{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{listener\_length} & \texttt{unsigned int8} \\
+\texttt{} & \texttt{listener} & \texttt{unsigned int8*} \\\midrule
+\texttt{REP} & \texttt{<constructor>} & \texttt{\dmrep{}} \\
+\texttt{} & \texttt{header} & \texttt{const \dmheader{}\&} \\
+\texttt{} & \texttt{marshalled\_data} & \texttt{const char*} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{The REP Message's expand\_listener\_length() operation}
+
+\review{TODO}
+
+\subsubsection{The REP Message's listener\_length() operation}
+
+\review{TODO}
+
+\subsubsection{The REP Message's listener() operation}
+
+\review{TODO}
+
+\subsubsection{The REP Message's reserved() operation}
+
+\review{TODO}
+
+\subsubsection{The REP Message's public constructors}
+
+\review{TODO}
+
+% ----

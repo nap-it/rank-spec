@@ -1,0 +1,137 @@
+\section{Protocol Messages} \label{sec:protocol-messages}
+
+\subsection{Overview}
+
+As in every communication scenario, messages are required to establish a connection, or, at least, for content to be easily transmitted and well-received at the other end. In the case of rank the same applies, so that we need messages that allow nodes to answer to the following questions:
+
+\begin{enumerate}
+    \item Are you able to fulfill this service’s list of requirements?
+    \item Can you send this request to your neighbors that leads us to the listeners?
+    \item From all my connected neighbors that leads me to the listeners, how much do you offer to fulfill this service’s set of requirements?
+\end{enumerate}
+
+These and other questions are the ones pointed out by the following messages being presented in this section. In sum, we are about to present the following six messages, being:
+
+\begin{itemize}
+    \item \ac{ear} for sending a single-targeted admission request;
+    \item \ac{mar} for sending a multiple-targeted admission request;
+    \item \ac{bid} for sending an self-assessment value;
+    \item \ac{acc} for accepting an admission request;
+    \item \ac{ref} for refusing an admission request;
+    \item \ac{rep} for replenishing a reservation.
+\end{itemize}
+
+\subsection{Message Header}
+
+There is a list of items that are commonly required for all types of messages. Here the following data is required:
+
+\begin{enumerate}
+    \item \texttt{VER}, 2 bits. The rank version (currently this value should be set to 1);
+    \item \texttt{TYPE}, 4 bits. The message type sequentially encoded (with the messages here stated only values from 0 to 5 are accepted);
+    \item \texttt{RSV}, 2 bits. A reserved field of 2 bits (currently this value should be set to 0).
+    \item \texttt{UUID}, 128 bits. An identification value for a stream.
+\end{enumerate}
+
+In detail, the message header is as follows:
+
+\inputminted[fontsize=\footnotesize]{text}{sections/protocol-messages-extras/message-header.txt}
+
+\subsection{Exclusive Admission Request Message (EAR)}
+
+The first message to be described here, as whose operation code type is registered as 0, is the \acf{ear}. This message is the first message to send to perform an admission request for the allocation of resources in a talker-to-listener stream.
+
+As described before, the \ac{ear} message share the same header (17~bytes) as all rank messages. But the header for the \ac{ear} message has some more items to describe, as follows:
+
+\begin{enumerate}
+    \item \texttt{PRIO}, 3 bits. The stream/reservation priority matching with the \ac{pcp} scale as detailed in \ac{qos} standards.
+    \item \texttt{LEN\_LT}, 3 bits. The length of the listener identification. This field is an exponent-field, that is, represents the exponent of a base-2 length value, so that it represents the length of the identification of a stream. Nonetheless, this value is partially encoded for values that do not strictly leave much space for identifications such as the values of 0 and 1, leading to $2^0=1$ and $2^1=2$ bytes for an identification of a listener. Instead of this values, when the listener length field is \texttt{0} or \texttt{1}, then a matching situation will be used instead, hereby described as \texttt{LEN\_LT\_CODE\_0} and \texttt{LEN\_LT\_CODE\_1} constants. For the remainder values, some are already allocated for some representations, with some considerations as described below:
+        \begin{enumerate}
+            \item \texttt{000} means \texttt{LEN\_LT\_CODE\_0};
+            \item \texttt{001} means \texttt{LEN\_LT\_CODE\_1};
+            \item \texttt{010} means that the listener identification will have a maximum of 4 bytes of representation, matching with the cases of IPv4 addresses;
+            \item \texttt{011} means that the listener identification will have a maximum of 8 bytes of representation, matching with the cases of MAC addresses;
+            \item \texttt{100} means that the listener identification will have a maximum of 16 bytes of representation, matching with the cases of IPv6 addresses
+            \item \texttt{101} means that the listener identification will have 16 bytes of representation, matching specifically with the cases of \ac{dds}’ RTPS-entity \acp{guid};
+            \item all the remainder combinations refer to $2^{\texttt{LEN\_LT}}$ bytes of representation for the listener identification.
+        \end{enumerate}
+    \item \texttt{RSV}, 2 bits. This field is a reserved field in the \ac{ear} header, whose value must be set to {\texttt{0}};
+    \item \texttt{LISTENER\_ID}, variable amount of bytes. The identification of a listener. Dependent on the \texttt{LEN\_LT} field, this field will have a given length, providing with a proper identification of a listener, whether is by means of a MAC address, an IPv4 address, an IPv6 address or other;
+    \item \texttt{PAYLOAD\_LENGTH}, 16 bits. This field describes the length of the \ac{ear} message’s payload field.
+    \item \texttt{PAYLOAD}, variable amount. This field is the body of the packet itself and comports the list of requirements $R$ properly encoded to fit this field. More on this topic below.
+\end{enumerate}
+
+The \ac{ear} message could profit from a slight variation whose signaling could be done by using one of the codes in the \texttt{LEN\_LT} or by the \texttt{RSV} field: if one pretends to send an \ac{ear} message to approve a bid then its contents could be hidden out. Alternatively, an \texttt{ACC} message could be sent instead, but this way a more complicated logic must be applied.
+
+\inputminted[fontsize=\footnotesize]{text}{sections/protocol-messages-extras/message-ear.txt}
+
+\subsection{Multiple Admission Request Message (MAR)}
+
+The second message to be described here, as whose operation code type is registered as 1, is the \acf{mar}. This message is the first message to send to perform an admission request when there are more than one path for a listener, for the allocation of resources in a talker-to-listener stream.
+
+The \ac{mar} message share the same header (17~bytes) as all Rank messages. But the header for the \ac{mar} message has some more items to describe equivalently to \ac{ear}, as follows:
+
+\begin{enumerate}
+    \item \texttt{PRIO}, 3 bits. The stream/reservation priority matching with the \ac{pcp} scale as detailed in \ac{qos} standards.
+    \item \texttt{LEN\_LT}, 3 bits. The length of the listener identification. This field is an exponent-field, that is, represents the exponent of a base-2 length value, so that it represents the length of the identification of a stream. Nonetheless, this value is partially encoded for values that do not strictly leave much space for identifications such as the values of 0 and 1, leading to $2^0=1$ and $2^1=2$ bytes for an identification of a listener. Instead of this values, when the listener length field is \texttt{0} or \texttt{1}, then a matching situation will be used instead, hereby described as \texttt{LEN\_LT\_CODE\_0} and \texttt{LEN\_LT\_CODE\_1} constants. For the remainder values, some are already allocated for some representations, with some considerations as described below:
+        \begin{enumerate}
+            \item \texttt{000} means \texttt{LEN\_LT\_CODE\_0};
+            \item \texttt{001} means \texttt{LEN\_LT\_CODE\_1};
+            \item \texttt{010} means that the listener identification will have a maximum of 4 bytes of representation, matching with the cases of IPv4 addresses;
+            \item \texttt{011} means that the listener identification will have a maximum of 8 bytes of representation, matching with the cases of MAC addresses;
+            \item \texttt{100} means that the listener identification will have a maximum of 16 bytes of representation, matching with the cases of IPv6 addresses
+            \item \texttt{101} means that the listener identification will have 16 bytes of representation, matching specifically with the cases of \ac{dds}’ RTPS-entity \acp{guid};
+            \item all the remainder combinations refer to $2^{\texttt{LEN\_LT}}$ bytes of representation for the listener identification.
+        \end{enumerate}
+    \item \texttt{RSV}, 2 bits. This field is a reserved field in the \ac{ear} header, whose value must be set to {\texttt{0}};
+    \item \texttt{LISTENER\_ID}, variable amount of bytes. The identification of a listener. Dependent on the \texttt{LEN\_LT} field, this field will have a given length, providing with a proper identification of a listener, whether is by means of a MAC address, an IPv4 address, an IPv6 address or other;
+    \item \texttt{PAYLOAD\_LENGTH}, 16 bits. This field describes the length of the \ac{ear} message’s payload field.
+    \item \texttt{PAYLOAD}, variable amount. This field is the body of the packet itself and comports the list of requirements $R$ properly encoded to fit this field. More on this topic below.
+\end{enumerate}
+
+\inputminted[fontsize=\footnotesize]{text}{sections/protocol-messages-extras/message-mar.txt}
+
+\subsection{Bid Message (BID)}
+
+The \acf{bid} represents a bid offer from a candidate node $b^+$ to a requesting node $b$. Encoded with the operation code type 2, this message carries the same header from the messages above, with the exception of carrying only one field extra to the common header for rank:
+
+\begin{enumerate}
+    \item \texttt{VALUE}, 32 bits. The bid offer value, as a non-negative value representing an assessment on the list of requirements $R$.
+\end{enumerate}
+
+The \ac{bid} message is as follows:
+
+\inputminted[fontsize=\footnotesize]{text}{sections/protocol-messages-extras/message-bid.txt}
+
+\subsection{Acceptation Message (ACC)}
+
+The \acf{acc} represents the acceptation of a given admission request. As every message carries a \ac{uuid}, then the acceptation message does not need to carry any more information rather than what is already within the message header. The operation code type is 3.
+
+\inputminted[fontsize=\footnotesize]{text}{sections/protocol-messages-extras/message-acc.txt}
+
+\subsection{Refusal Message (REF)}
+
+The \acf{ref}, is a representation of a rejection for an admission request. Similar to the \ac{acc} message, the \ac{ref} message carries the same information only with the connotation of a rejection given by a different operation code type, numbered as 4.
+
+\inputminted[fontsize=\footnotesize]{text}{sections/protocol-messages-extras/message-ref.txt}
+
+\subsection{Replenish Message (REP)}
+
+Finally, the \acf{rep} represents the request for replenishing resources that were allocated before, restoring the reserved items and capabilities for others to be granted with a possibility of usage. The operation code type here is of 5, and this message carries the following contents:
+
+\begin{enumerate}
+    \item \texttt{LEN\_LT}, 3 bits. The length of the listener identification. This field is an exponent-field, that is, represents the exponent of a base-2 length value, so that it represents the length of the identification of a stream. Nonetheless, this value is partially encoded for values that do not strictly leave much space for identifications such as the values of 0 and 1, leading to $2^0=1$ and $2^1=2$ bytes for an identification of a listener. Instead of this values, when the listener length field is \texttt{0} or \texttt{1}, then a matching situation will be used instead, hereby described as \texttt{LEN\_LT\_CODE\_0} and \texttt{LEN\_LT\_CODE\_1} constants. For the remainder values, some are already allocated for some representations, with some considerations as described below:
+        \begin{enumerate}
+            \item \texttt{000} means \texttt{LEN\_LT\_CODE\_0};
+            \item \texttt{001} means \texttt{LEN\_LT\_CODE\_1};
+            \item \texttt{010} means that the listener identification will have a maximum of 4 bytes of representation, matching with the cases of IPv4 addresses;
+            \item \texttt{011} means that the listener identification will have a maximum of 8 bytes of representation, matching with the cases of MAC addresses;
+            \item \texttt{100} means that the listener identification will have a maximum of 16 bytes of representation, matching with the cases of IPv6 addresses;
+            \item all the remainder combinations refer to $2^\texttt{LEN\_LT}$ bytes of representation for the listener identification.
+        \end{enumerate}
+    \item \texttt{RSV}, 5 bits. A reserved field for future implementations, whose value must be of 0.
+    \item \texttt{LISTENER\_ID}, variable amount of bytes. The identification of a listener. Dependent on the \texttt{LEN\_LT} field, this field will have a given length, providing with a proper identification of a listener, whether is by means of a MAC address, an IPv4 address, an IPv6 address or other.
+\end{enumerate}
+
+The message has the following structure:
+
+\inputminted[fontsize=\footnotesize]{text}{sections/protocol-messages-extras/message-rep.txt}

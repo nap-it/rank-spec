@@ -1,0 +1,117 @@
+\subsection{The TimeoutHandler Structure} \label{dm:timeouthandler}
+
+In some portions of the main message exchange and parsing algorithm of Rank's there is a timeout component in which messages take some time to be received after a certain action is performed. This is the case of steps \algbitem{B10}, \algbitem{B15}, \algcitem{C5}, \algditem{D1}, \algditem{D7}, \algditem{D12}, and \alggitem{G4}. In such an event, a specific component of the \dmprocess{} should be responsible for accounting and handling how to proceed, allowing the Rank protocol to develop a transaction behavior on the performed actions: if a message is received within the timeout range, then the actions are committed; otherwise, the changes must be roll-backed. Such a \dmprocess{}' component is the \dmtimeouthandler{}, as presented in this section.
+
+Globally describing such a component behavior, one can verify figure~\ref{fig:data-model-timeouthandler-sequence} in which is depicted a sequence diagram for the global behavior of these timeout arrangements. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.95\linewidth]{sections/data-model-extras/figs/timeouthandler-timesequence.png}
+    \caption{The sequence diagram of a timeout handling procedure, in general.}
+    \label{fig:data-model-timeouthandler-sequence}
+\end{figure}
+
+The global scheme of this class of event is depicted in figure~\ref{fig:data-model-timeouthandler-sequence}, but the behavior differs on the situation. Independently of that, there is always an expecting message and, in case of no arrival, there is always also a responding set of instructions, as detailed in table~\ref{tab:dm-timeouthandler-occurrences}.
+
+\begin{table}
+\caption{Rank timeout occurrences}
+\label{tab:dm-timeouthandler-occurrences}
+\begin{tabularx}{\columnwidth}{lllX}
+\toprule
+\textbf{Occurrence} & \textbf{Last sent message} & \textbf{Waiting for…} & \textbf{Action on timeout} \\\midrule
+\algbitem{B10} & \ac{ear} & \ac{ear} & Delete \ac{uuid} from \dmstore{} \\
+\algbitem{B15} & \ac{mar} & \ac{ear} & Delete \ac{uuid} from \dmstore{} \\
+\algcitem{C5} & \ac{bid} & \ac{bid} & Delete \ac{uuid} from \dmstore{} \\
+\algditem{D1} & - & all \acsp{bid} & Consider received \acsp{bid} \\
+\algditem{D7} & \ac{ear} & \ac{ear} & Delete \ac{uuid} from \dmstore{} \\
+\algditem{D12} & \ac{ear} & \ac{ear} & Delete \ac{uuid} from \dmstore{} \\
+\alggitem{G4} & \ac{rep} & \ac{rep} & Delete \ac{uuid}/\ac{uuid}$*$ from \dmstore{} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+From the seven cases in table~\ref{tab:dm-timeouthandler-occurrences} there are only three variations regarding the action to perform on timeout. Nonetheless, from such a table we can form a set of constants defining the combination of last sent message, waiting message, and action on timeout, in order to encode such behavior in a straightforward manner. The constants are set in section~\ref{sec:timeouts}.
+
+Describing in more detail figure~\ref{fig:data-model-timeouthandler-sequence}, this sequence starts with the main process receiving a message in which is now handled by a \dmhandler{} object. As this handling requires a transaction to be performed, (1) the \dmhandler{} object initiates a timeout for such a message handling by requesting to the \dmtimeouthandler{} entity to start a timeout for a given function with a proper \ac{uuid}. The \dmtimeouthandler{}, from this point on in (2), registers the new specification of timeout as a \dmtimeouthandlerspec{} object in the \dmtimeouttable{}, and, initiates the given timeout (3) as required by its action. As soon as the timeout has reached its end in (4), the \dmtimeouthandlerspec{} should assess if the action was successfully done in order to, depending on its state: (5.a) determine its success as in (5.a.1), commit the transaction and terminate the thread (5.a.2); (5.b) determine its roll-back action as in (5.b.1), producing its changes directly over the \dmhandler{} object (5.b.2), and terminating the thread (5.b.3). 
+
+This complete procedure should coexist and co-perform with a parallel execution of the message exchange and parsing algorithm of Rank's.
+
+Figure~\ref{fig:data-model-timeouthandler-main} defines a class diagram to represent the concept of a \dmtimeouthandler{} class.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.3\linewidth]{sections/data-model-extras/figs/timeouthandler-main.png}
+    \caption{The class diagram for the \dmtimeouthandler{} structure.}
+    \label{fig:data-model-timeouthandler-main}
+\end{figure}
+
+In table~\ref{tab:dm-timeouthandler-a} are described all the attributes of the \dmtimeouthandler{} class objects, and in table~\ref{tab:dm-timeouthandler-o} are described all of its operations regarding their parameter list and types.
+
+\begin{table}
+\caption{Rank's \texttt{TimeoutHandler} Attributes}
+\label{tab:dm-timeouthandler-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{table} & \texttt{\dmtimeouttable{}} & A map structure matching \acsp{uuid} to \dmtimeouthandlerspec{} objects representing the current timely controlled transactions. \\\midrule
+\texttt{waiting\_time} & \texttt{unsigned int} & The sampling rate (in milliseconds) with which the main threading function is performed. \\\midrule
+\texttt{running} & \texttt{bool} & A flag representing if the object's main thread is functioning or not. \\\midrule
+\texttt{thread} & \texttt{Thread} & The main threading object. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{TimeoutHandler} Operations}
+\label{tab:dm-timeouthandler-o}
+\begin{tabularx}{\columnwidth}{XlX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{initiate\_timeout} & \texttt{<return value>} & \texttt{void} \\
+\texttt{} & \texttt{handler} & \texttt{\dmhandler{}*} \\\midrule
+\texttt{terminate\_timeout} & \texttt{<return value>} & \texttt{void} \\
+\texttt{} & \texttt{handler} & \texttt{\dmhandler{}*} \\\midrule
+\texttt{get\_instance} & \texttt{<return value>} & \texttt{static \dmtimeouthandler{}*} \\\midrule
+\texttt{execute} & \texttt{<return value>} & \texttt{\dmtimeouthandler{}*} \\\midrule
+\texttt{stop} & \texttt{<return value>} & \texttt{\dmtimeouthandler{}*} \\\midrule
+\texttt{is\_running} & \texttt{<return value>} & \texttt{bool} \\\midrule
+\texttt{lifecycle} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{\dmtimeouthandler{}} (\textit{private}) & \texttt{<constructor>} & \texttt{\dmtimeouthandler{}} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+The following sub clauses provide details on the operations:
+
+\subsubsection{The initiate\_timeout() operation}
+
+Text
+
+\subsubsection{The terminate\_timeout() operation}
+
+Text
+
+\subsubsection{The get\_instance() operation}
+
+Text
+
+\subsubsection{The execute() operation}
+
+Text
+
+\subsubsection{The stop() operation}
+
+Text
+
+\subsubsection{The is\_running() operation}
+
+Text
+
+\subsubsection{The lifecycle() operation}
+
+Text
+
+\subsubsection{The TimeoutHandler private constructor}
+
+Text
+
+
+
+

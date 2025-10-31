@@ -1,0 +1,1 @@
+Process::get_instance().execute();  // Execute the singleton Process object.

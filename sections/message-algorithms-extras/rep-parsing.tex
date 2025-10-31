@@ -1,0 +1,24 @@
+\subsection{Parsing an entering REP Message}
+
+Finally, if a reservation path is already executed, then the algorithm must provide a way to replenish such a resource. To do so the Rank protocol accomplishes such goal with the \ac{rep} message, whose flow diagram is depicted in figure~\ref{fig:rep-parsing-algorithm}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/message-algorithms-extras/figs/rep-parsing-algorithm.png}  
+    \caption{Parsing an entering REP message algorithm.}
+    \label{fig:rep-parsing-algorithm}
+\end{figure}
+
+The message has been parsed as a \ac{rep} in \algaitem{A7} and, with that, the handler’s state changes to \dmhandlerstate{}::\texttt{REPLENISHING}. From this point, the \dmhandler{} must take care if the current node $b$ is the listener to the connection or not \alggitem{G1}. 
+
+If we are in the listener node, then a \ac{ref} message must be sent towards the first node where the reservation is in place \alggitem{G5}, which changes the current state of the handler to \dmhandlerstate{}::\texttt{CLOSED} and deletes the record of \ac{uuid} from the \dmstore{} \alggitem{G7}.
+
+Alternatively, if the handler is not running itself in a listener to the reservation, then it is critical to check if the \ac{uuid} is registered in the \dmstore{} \alggitem{G2}. If it is not, then the message should simply be discarded and ignored \alggitem{G6}, the thread must stop and the process goes back to step \algbranch{A}. On the other hand, if the \ac{uuid} is, indeed, in the \dmstore{}, then a \ac{rep} message should be sent to the next hop towards the listeners \alggitem{G3}. 
+
+With this step a timer starts for a \ac{rep} timeout \alggitem{G4} at the same time the process is considered ended and gone back to step \algbranch{A}. If the timer reaches the \ac{rep} timeout, then \alggitem{G8} is evaluated and checked-up if the \ac{uuid} is in the \dmhandlerstate{} or not in order to keep up with the deletion throughout the network. If it is, then the more recent \ac{uuid}* is deleted from the Store \alggitem{G9} and, now back with the original \ac{uuid}, a \ac{ref} message is sent to the next node towards the talker with the original \ac{uuid} \alggitem{G10}. 
+
+With this step the handler’s state transitions to \dmhandlerstate{}::\texttt{CLOSED} and the \ac{uuid} is deleted from the \dmstore{} \alggitem{G11}.
+
+Below there is an alternative modeling of this behavior in pseudo-code (C++-like).
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/message-algorithms-extras/codes/step-g-pseudocode.txt}

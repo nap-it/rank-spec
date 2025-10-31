@@ -1,0 +1,16 @@
+while (process_is_running) {
+	init(); %\algaitem{A1}%
+	message = recv(); %\algaitem{A2}%
+
+	if (store.contains(message.id())) { %\algaitem{A3}%
+		if (store.at(message.id()).state == HandlerState::RESERVED) { %\algaitem{A8}%
+			continue; %\algaitem{A11}%
+		}
+		store.at(message.id()).handle(message); %\algaitem{A9}%
+		store.at(message.id()).execute(); %\algaitem{A10}%
+	} else {
+		Handler new_handler = Handler(); %\algaitem{A4}%
+		store.insert({new_handler.id(), new_handler}); %\algaitem{A5}%
+		handler.handle(message.id()).execute(); %\algaitem{A6}%
+	}
+}

@@ -1,0 +1,43 @@
+%% Rank Data Model (Message), v0.1.0 rev.A, January 2024
+
+classDiagram 
+	class Handler
+
+	Handler *-- Message
+
+	class Message {
+		<<abstract>>
+		+Message(const MessageType& type)
+		+void header(Header header)
+		+void header(const char* marshalled_data)
+        +Header new_prototype(const char* marshalled_data)$
+		+uint8_t version()
+		+MessageType type()
+		+UUIDv4 uuid()
+		#size_t length
+		-Header header
+	}
+
+	class Header {
+	}
+
+	class MessageType {
+		<<enumeration>>
+	}
+
+	Message *-- Header
+	Header *-- MessageType
+
+	class EAR
+	class MAR
+	class BID
+	class ACC
+	class REF
+	class REP
+
+	Message <|-- EAR
+	Message <|-- MAR
+	Message <|-- BID
+	Message <|-- ACC
+	Message <|-- REF
+	Message <|-- REP

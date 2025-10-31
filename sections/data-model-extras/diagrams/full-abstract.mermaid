@@ -1,0 +1,203 @@
+%% Rank Data Model, v0.1.0 rev.E, January 2024
+
+classDiagram 
+
+	class Process {
+        <<singleton>>
+	}
+
+    Process ..> messaging : "includes"
+
+	class TranslationTable {
+        <<map>>
+    }
+
+	class TimeoutHandler {
+        <<singleton>>
+    }
+
+	class TimeoutHandlerSpec {
+    }
+
+	class TimeoutTable {
+		<<map>>
+	}
+
+    class neighboring {
+        <<file>>
+    }
+
+    Handler ..> neighboring : "includes"
+
+    class identity {
+        <<file>>
+    }
+
+    class network {
+        <<file>>
+    }
+
+    class session {
+        <<file>>
+    }
+
+    identity ..> network : "includes"
+    identity ..> session : "includes"
+
+    class hashing {
+        <<file>>
+    }
+
+    Handler ..> identity : "includes"
+
+    class marshalling {
+        <<file>>
+    }
+
+    marshalling ..> RequestingCapabilities : "includes"
+
+    class validation {
+        <<file>>
+    }
+
+    class yang {
+        <<file>>
+    }
+
+    class transformation {
+        <<file>>
+    }
+
+    transformation ..> RequestingCapabilities : "includes"
+
+    class serialization {
+        <<file>>
+    }
+
+    marshalling ..> serialization : "includes"
+    marshalling ..> transformation : "includes"
+    marshalling ..> validation : "includes"
+    validation ..> yang : "includes"
+
+
+    class messaging:::file {
+        <<file>>
+    }
+
+    messaging ..> Header : "includes"
+    messaging ..> RequestingCapabilities : "includes"
+    messaging ..> marshalling : "includes"
+    EAR ..> messaging : "includes"
+    MAR ..> messaging : "includes"
+    EAR ..> marshalling : "includes"
+    MAR ..> marshalling : "includes"
+
+	class Resources {
+        <<singleton>>
+	}
+
+	class Reservation {
+	}
+
+	class ReservationState {
+		<<enumeration>>
+	}
+
+	class RequestingCapabilities {
+    }
+
+	class CurrentCapabilities {
+		<<struct>>
+	}
+
+	class Handler {
+	} 
+
+    class BidSet {
+        <<set>>
+    }
+
+	class HandlerState {
+		<<enumeration>>
+	}
+
+	class Store {
+		<<map>>
+	}
+
+	class Message {
+		<<abstract>>
+	}
+
+    Message ..> messaging : "includes"
+
+	class Header {
+	}
+
+	class MessageType {
+		<<enumeration>>
+	}
+
+	class EAR {
+    }
+
+    class MAR {
+    } 
+
+    class BID {
+    }
+
+    class ACC {
+    } 
+
+    class REF {
+    }
+
+    class REP {
+    }
+
+	class Capabilities { 
+        <<interface>> 
+    }
+
+    class CapabilityItemType {
+        <<enumeration>>
+    }
+
+
+    Process "1" *-- "1" TimeoutHandler
+	TimeoutTable "1" *-- "*" TimeoutHandlerSpec
+	TimeoutHandler "1" *-- "1" TimeoutTable
+	Process "1" *-- "1" Store
+	Process "1" *-- "1" TranslationTable
+	Process "1" *-- "1" Resources
+	Resources "1" *-- "*" Reservation
+	Resources "1" *-- "1" CurrentCapabilities
+	Reservation "1" *-- "1" ReservationState
+	Reservation "1" *-- "1" RequestingCapabilities
+	Store "1" *-- "*" Handler
+	Handler "1" *-- "1" HandlerState
+    Handler "1" *-- "1" BidSet
+	Handler "1" *-- "1" Message
+	Message "1" *-- "1" Header
+	Header "1" *-- "1" MessageType
+    EAR "1" *-- "*" RequestingCapabilities
+    MAR "1" *-- "*" RequestingCapabilities
+    
+	Capabilities <|-- CurrentCapabilities : conforms to
+	Capabilities <|-- RequestingCapabilities : conforms to
+
+    Capabilities "1" *-- "1" CapabilityItemType
+
+    TimeoutHandlerSpec "1" *.. "1" Handler : has a pointer to
+    Handler *.. Resources : has a pointer to
+    Handler *.. Reservation : has a pointer to
+    TimeoutHandler "1" *.. "1" Store : has a pointer to
+
+	Message <|-- EAR
+	Message <|-- MAR
+	Message <|-- BID
+	Message <|-- ACC
+	Message <|-- REF
+	Message <|-- REP
+

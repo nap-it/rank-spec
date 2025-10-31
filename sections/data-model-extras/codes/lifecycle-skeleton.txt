@@ -1,0 +1,15 @@
+void lifecycle() {
+    // Initialization for the threading mechanism.
+    ...
+
+    while (running) {
+        // Tasks to be performed periodically within the thread.
+        ...
+
+        // Sleeping time to provoke a sampling_rate.
+        this_thread::sleep_for(sampling_rate);
+    }
+
+    // Closing data before thread death.
+    ...
+}

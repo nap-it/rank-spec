@@ -1,0 +1,32 @@
+\subsection{Parsing an entering ACC Message}
+
+One of the possible two outcomes of a reservation request is an acceptation. In rank this can be made with an \ac{acc} message, whose processing path is as depicted in figure~\ref{fig:acc-parsing-algorithm}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/message-algorithms-extras/figs/acc-parsing-algorithm.png}  
+    \caption{Parsing an entering ACC message algorithm.}
+    \label{fig:acc-parsing-algorithm}
+\end{figure}
+
+From the parsing done in \algaitem{A7}, the \ac{acc} processing start by marking the currently pre-reservation in \dmstore{}, of $\s{R_sym}$ with \ac{uuid}, as a reservation \algeitem{E1}. 
+
+Following this step is now important to take this action back towards the initial talker, in order to approve the pre-reservations made along the way. To do so, it is now important to check if the current \ac{uuid} with which the \ac{uuid} message was received match with any entry to the local \dmtranslationtable{}. If so, it is critical to translate such an identifier, since without it the \ac{uuid} will not be recognized to further keep on with the protocol and the admission approval. This check-up \algeitem{E2} can lead to two scenarios, in which $\s{u_sym}$ means the current \ac{uuid}, and $\s{ulate_sym}$ means the original \ac{uuid}:
+
+\begin{enumerate}
+    \item The \ac{uuid} is in the \dmtranslationtable{}. 
+    
+    In this case an \ac{acc} message is sent with the $\s{ulate_sym}$ to the next node towards the origin $\s{bminus_sym}$ \algeitem{E3}.
+
+    \item The \ac{uuid} is not in the \dmtranslationtable{}.
+    
+    In this case an \ac{acc} message is sent with the $\s{u_sym}$ to the next node $\s{bminus_sym}$ \algeitem{E5}.
+\end{enumerate}
+
+In both cases the handler’s state change to \dmhandlerstate{}::\texttt{RESERVED}.
+
+Following both \algeitem{E3} and \algeitem{E5} the threads are terminated \algeitem{E4} and \algeitem{E6}, being stopped and returned in execution to the step \algbranch{A}.
+
+Below there is an alternative modeling of this behavior in pseudo-code (C++-like).
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/message-algorithms-extras/codes/step-e-pseudocode.txt}

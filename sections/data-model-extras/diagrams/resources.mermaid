@@ -1,0 +1,38 @@
+%% Rank Data Model (Resources), v0.1.0 rev.C, January 2024
+
+classDiagram
+
+    class Resources {
+        <<singleton>>
+		+static Resources* get_instance()
+		+Resources* execute()
+		+Resources* stop()
+		+bool is_running()
+		+void lifecycle()
+		+float estimate_bid(const RequestingCapabilities& capabilities)
+        +float estimate_bid(const Reservation& capabilities)
+		+Reservation* available_for_performance(const Reservation& statement, unsigned int8 priority)
+		+Resources* replenish_reservation(Reservation* reservation)
+		+Resources* mark_reservation(Reservation* reservation)
+		+Resources* mark_pre_reservation(Reservation* reservation)
+		+std::set<Reservation> reservations()
+		+size_t reservations_size()
+        +vector~vector~unsigned int8~~ get_connections_to(const string& target)
+        +unsigned int connections_cardinal(const vector~vector~unsigned int8~~& connections)
+		-Resources()
+		-std::set~Reservation~ reservations
+		-CurrentCapabilities capabilities
+		-unsigned int waiting_time = 1000
+		-bool running = false
+		-Thread thread
+		-Mutex reservation_mutex
+	}
+
+    class CurrentCapabilities {
+        <<struct>>
+    }
+
+    Process "1" *-- "1" Resources
+	Resources "1" *-- "*" Reservation
+	Resources "1" *-- "1" CurrentCapabilities
+    Handler *.. Resources : has a pointer to

@@ -1,0 +1,280 @@
+\subsection{The Process Structure} \label{dm:process}
+
+The \dmprocess{} structure is the first and foremost structure with which the Rank algorithms begin their work. 
+
+The \dmprocess{} structure has its proper eternal working with both controls to execute and to stop (methods of \texttt{execute()} and \texttt{stop()}). These methods are considered monadic, so that new actions could be directly performed over their returning object. A \dmprocess{} structure is also a singleton class, as only one object of such a type could be instantiated. 
+
+Figure~\ref{fig:data-model-process-main} depicts a class diagram for the composition of the \dmprocess{} class.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{sections/data-model-extras/figs/process-main.png}
+    \caption{The class diagram for the \dmprocess{} structure.}
+    \label{fig:data-model-process-main}
+\end{figure}
+
+In order to run the whole Rank process the only instance of \dmprocess{} must be retrieved by the \texttt{get\_instance()} method and then the \texttt{execute()} method completes the demand for its execution. This method will create the inner thread \texttt{thread}, which runs its lifecycle function defined as the \dmprocess{}' method \texttt{lifecycle()}. During this execution, the \texttt{is\_running()} method accesses the \texttt{running} flag in order to inform a client if the thread is currently running or not. This boolean flag acts as a state for the execution of the Rank’s process, which is true on \texttt{execute()} and false on start and on \texttt{stop()}.
+
+In figure~\ref{fig:data-model-process-fsm} a representation of its finite state machine is depicted.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{sections/data-model-extras/figs/process-fsm.png}
+    \caption{The finite state machine of the \dmprocess{} structure.}
+    \label{fig:data-model-process-fsm}
+\end{figure}
+
+With monadic expressions, the main Rank’s \dmprocess{} can be executed with a simple expression such as the following:
+
+\inputminted[fontsize=\small]{cpp}{sections/data-model-extras/codes/process.txt}
+
+Another responsibility of the \dmprocess{} is to manage the \dmresources{} of the node where it is being executed on. 
+
+A \dmprocess{} is composed by an eternal part made out of a thread and of self-contained controller methods, but also of a set of other attributes, as described as follows:
+
+\begin{table}
+\caption{Rank's \texttt{Process} Attributes}
+\label{tab:dm-process-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{resources} & \texttt{\dmresources{}*} & A pointer to the complete representation of the \dmresources{} of the machine in which the Rank process is being held and executed. \\\midrule
+\texttt{store} & \texttt{\dmstore{}} & A \dmstore{} object saving the current state of \dmhandler{} objects. \\\midrule
+\texttt{translation\_table} & \texttt{\dmtranslationtable{}} & A data structure of \dmtranslationtable{} holding the records for translations between \acp{uuid}, in case of multiple paths towards a common listener. \\\midrule
+\texttt{thread} & \texttt{Thread} & The main threading structure and mechanism to handle this class lifecycle. \\\midrule
+\texttt{waiting\_time} & \texttt{unsigned int} & The sampling rate with which the main threading function is executed. By default, consider a sampling rate of \qty{1000}{\ms}. \\\midrule
+\texttt{running} & \texttt{bool} & A flag saving a state on whether the main threading mechanism is currently running or not. \\\midrule
+\texttt{timeout\_handler} & \texttt{\dmtimeouthandler{}*} & A pointer to a \dmtimeouthandler{} instance that coordinates timeouts in the protocol \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{Process} Operations}
+\label{tab:dm-process-o}
+\begin{tabularx}{\columnwidth}{XXX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{get\_instance} & \texttt{<return value>} & \texttt{\dmprocess{}*} \\\midrule
+\texttt{execute} & \texttt{<return value>} & \texttt{\dmprocess{}*} \\\midrule
+\texttt{stop} & \texttt{<return value>} & \texttt{\dmprocess{}*} \\\midrule
+\texttt{is\_running} & \texttt{<return value>} & \texttt{bool} \\\midrule
+\texttt{lifecycle} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{is\_bid\_in\_store} & \texttt{<return value>} & \texttt{bool} \\\midrule
+\texttt{is\_uuid\_in\_store} & \texttt{<return value>} & \texttt{bool} \\
+\texttt{} & \texttt{id} & \texttt{const UUIDv4\&} \\\midrule
+\texttt{store} & \texttt{<return value>} & \texttt{bool} \\
+\texttt{} & \texttt{handler} & \texttt{const \dmhandler{}\&} \\\midrule
+\texttt{resume\_handler} & \texttt{<return value>} & \texttt{\dmhandler{}*} \\
+\texttt{} & \texttt{id} & \texttt{const UUID\&} \\\midrule
+\texttt{suspend\_handler} & \texttt{<return value>} & \texttt{\dmhandler{}*} \\
+\texttt{} & \texttt{id} & \texttt{const UUID\&} \\\midrule
+\texttt{create\_handler} & \texttt{<return value>} & \texttt{\dmhandler{}*} \\
+\texttt{} & \texttt{id} & \texttt{const UUID\&} \\\midrule
+\texttt{get\_handler} & \texttt{<return value>} & \texttt{\dmhandler{}*} \\
+\texttt{} & \texttt{id} & \texttt{const UUID\&} \\\midrule
+\texttt{delete\_handler} & \texttt{<return value>} & \texttt{void} \\
+\texttt{} & \texttt{id} & \texttt{const UUID\&} \\\midrule
+\texttt{get\_handler\_state} & \texttt{<return value>} & \texttt{\dmhandlerstate{}} \\
+\texttt{} & \texttt{id} & \texttt{const UUID\&} \\\midrule
+\texttt{get\_connections\_to} & \texttt{<return value>} & \texttt{vector<string>} \\
+\texttt{} & \texttt{target} & \texttt{const string\&} \\\midrule
+\texttt{connections\_cardinal} & \texttt{<return value>} & \texttt{unsigned int} \\
+\texttt{} & \texttt{connections} & \texttt{const vector<string>\&} \\\midrule
+
+\texttt{parse\_as\_message\_header} & \texttt{<return value>} & \texttt{\dmheader{}} \\
+\texttt{} & \texttt{data} & \texttt{const char*} \\\midrule
+
+\texttt{parse\_as\_message\_type} & \texttt{<return value>} & \texttt{\dmmessagetype{}} \\
+\texttt{} & \texttt{data} & \texttt{const char*} \\\midrule
+
+\texttt{parse\_as\_message\_uuid} & \texttt{<return value>} & \texttt{UUIDv4} \\
+\texttt{} & \texttt{data} & \texttt{const char*} \\\midrule
+
+\texttt{Process} (\textit{private}) & \texttt{<constructor>} & \texttt{\dmprocess{}} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+The following sub clauses provide details on the operations:
+
+\subsubsection{The get\_instance() operation}
+
+This operation gives out the singleton instance of a \dmprocess{} that allows the whole Rank protocol to be ran in a machine. This is the main thread of all the data model in this protocol.
+
+The execution of this method does not automatically start the main threading procedures, as the lifecycle within the context of a \dmprocess{} will not be executed until the \dmprocess{}::\texttt{execute()} method is performed. This method solemnly retrieves the instance of the \dmprocess{} class instance.
+
+The return value of this operation will always be successful and it will match with the single instance of \dmprocess{} made available in the execution of this protocol. During its execution no error should be expected to be thrown.
+
+\subsubsection{The execute() operation}
+
+This operation allows the main \dmprocess{} object's thread to be started, performing the execution of the \texttt{lifecycle()} operation. To do so, this method turns the \texttt{running} flag to \texttt{true} and starts the \texttt{thread} attribute.
+
+The return value of this operation is the instance itself of the running \dmprocess{} object, with a running threading mechanism.
+
+If an already running \dmprocess{} object received a new request to start executing, then no action is performed and no error will be thrown.
+
+\subsubsection{The stop() operation}
+
+This operation allows the main \dmprocess{} object's thread to be stopped, switching the \texttt{lifecycle()} operation's conditional \texttt{running} to \texttt{false}, thus killing the main thread of the object.
+
+The return value of this operation is the instance itself of the running \dmprocess{}, with a stopped threading mechanism.
+
+If an already stopped \dmprocess{} object receives a new request to stop, then no action is performed, so do not expect any error.
+
+\subsubsection{The is\_running() operation}
+
+This operation retrieves \texttt{true} if the inner \dmprocess{} object's thread is running; otherwise it retrieves \texttt{false}.
+
+The return value of this method is always successful, thus no error is thrown at all times.
+
+\subsubsection{The lifecycle() operation}
+
+This method is a protected method of the \dmprocess{} class, representing the main threading function to be executed, matching with the lifecycle of the held thread in the \texttt{thread} attribute.
+
+This operation must contain an infinite loop, timely-controller by a sleeping mechanism that allow the thread to work on periods from \texttt{waiting\_time} milliseconds. The loop must be able to be controlled via the \texttt{running} conditional which happens to be the proper attribute for the \dmprocess{} object. In a general perspective, the method should have a similar skeleton to the following pseudo-code:
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/data-model-extras/codes/lifecycle-skeleton.txt}
+
+\subsubsection{The is\_bid\_in\_store() operation}
+
+This operation checks if a given \acs{uuid} is currently registered in the \dmstore{} and, if so, if it is in a \dmreservationstate{}::\texttt{PRE\_RESERVED} state. This is done in order to check, as in \algbitem{B2}, when receiving an \ac{ear} message, if there is a bid waiting to be accepted, in the \dmstore{}. 
+
+If consulting if the \acs{uuid} in the \dmstore{} reveals that such an identification exists, then this method returns if it is in a \dmreservationstate{}::\texttt{PRE\_RESERVED} state, returning a direct boolean value of \texttt{true}; otherwise, it return \texttt{false}.
+
+This method should have the following pseudo-code similar behavior:
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/data-model-extras/codes/process-is-bid-in-store.txt}
+
+The return value is always successful, as boolean typed value. No error should be thrown during or at the end of this execution.
+
+\subsubsection{The is\_uuid\_in\_store() operation}
+
+\review{TODO}
+
+\subsubsection{The store() operation}
+
+This operation allows a new \dmhandler{} object to be saved in the \dmstore{} attribute of the only \dmprocess{} object existent in the protocol. By receiving a constant reference to a \dmhandler{} object, this method will attempt to save its state in the \dmstore{}. 
+
+The returned value after such an execution is of boolean type, in which a value of \texttt{false} means that the identifier (\acs{uuid}) value of such a handler was already in the \dmstore{}; otherwise, a returned value of \texttt{true} means that the \acs{uuid} value was seen for the first time at insertion time in the \dmstore{}.
+
+During the execution of this operation no error can be thrown, as well as at the end of execution.
+
+\subsubsection{The create\_handler() operation}
+
+This operation allows a \dmprocess{} object to create \dmhandler{} objects. 
+
+A \dmhandler{} object could be created from two different ways:
+
+\begin{enumerate}
+    \item Using the \dmhandler{} constructor describing a base \dmmessage{} object at time of creation;
+    \item Using the default \dmhandler{} constructor function and then requesting to handle a specific message with the \texttt{handle(message)} operation, from the \dmhandler{} class.
+\end{enumerate}
+
+In the first case the message is directly delivered to the \dmhandler{} constructor that becomes responsible for the message parsing with the help of its own methods and \dmmessage{}'s. This case starts by creating a \dmmessage{} object with the \texttt{const char*} unmarshalled data and then creates the \dmhandler{} from this point on.
+
+In the latter case, the \dmhandler{} object must be created in a more manual fashion, as this procedure will pass through a time instant in which a \dmhandler{} will exist without the presence of a \dmmessage{}. Whilst the first method is considered preferable, this operation made this way can be an alternative to better distinguish scenarios and for debugging purposes.
+
+In both cases, the \dmhandler{} object should be created by assigning a new \acs{uuid} and a \dmmessage{} to it.
+
+The return value of this operation should be a pointer to an already save-in-\dmstore{} \dmhandler{} object. If this creation was lead to an error, then a proper error should be thrown at execution time.
+
+\subsubsection{The resume\_handler() operation}
+
+\review{TODO}
+
+\subsubsection{The suspend\_handler() operation}
+
+\review{TODO}
+
+\subsubsection{The get\_handler() operation}
+
+This operation allows to consult the \dmstore{} data structure looking for a given \acs{uuid}, in an attempt to retrieve, if found, its matching \dmhandler{} object.
+
+The return value should be the pointer to the \dmhandler{} object found while searching the \dmstore{}, or a \texttt{nullptr} value if no \acs{uuid} value was found. 
+
+\subsubsection{The delete\_handler() operation}
+
+Another possibility in alternative to the creation and the retrieval of \dmhandler{} objects from the \dmstore{} is the deletion of such a record. To perform such an action, one can use this operation precisely to remove and delete all the aggregated data and states of a given handler's \acs{uuid}.
+
+The return value of this operation is a void value, meaning that in case of success the requested record to delete will always be deleted, and, otherwise an error will be thrown with a cause identifier correlating the cause for deletion denial.
+
+\subsubsection{The get\_handler\_state() operation}
+
+As the \dmprocess{} sustains all the information on the current status of the Rank protocol, it is possible to question the \dmprocess{} for a given handler status of a given \acs{uuid} session. To do so this operation allows one to get such an information by retrieving only their \acs{uuid}.
+
+The return value of this method is always successful and described as a \dmhandlerstate{} typed value.
+
+\subsection{The is\_uuid\_in\_store() operation}
+
+\review{TODO}
+
+\subsubsection{The get\_connections\_to() operation}
+
+A listener can have several identifier types, as a listener length field in some Rank messages determines the size of the listener identifier representation. With this in mind it is critical that such a reasoning keeps up with the attempt of looking over a set of neighbors \s{neighbors_s} that offer a path to a listener \s{L_sym}, saving such a list of connections as \s{N_sym}.
+
+From the versions of listener identifiers, there are only four pre-known types, being the \acs{ipv4}, \acs{mac}, \acs{ipv6} addresses, and \acs{dds} globally-unique RTPS-entity identifiers. This differentiation in the listener address representation also changes at which OSI layer level is a node working for discovery of paths, as looking over neighbors with a \acs{mac} address (here one is looking over network-endogeneous nodes) being different than with an \acs{ipv4} and \acs{ipv6} (here one is looking over nodes in different networks), as well as with RTPS’ GUIDs for \acs{dds}.
+
+\paragraph{With MAC addresses as listener identifier}
+
+As the methods to search for paths to the listener \s{L_sym} differ with the type of listener representation, then shall us start with the discovery method regarding the case when the listener \s{L_sym} is identifiable as a \acs{mac} address, meaning that one is interested in looking over nodes in the same network.
+
+\begin{minted}{cpp}
+uint8[MAC_ADDRESS_LEN]* get_connections_to(uint8[MAC_ADDRESS_LEN] listener);
+\end{minted}
+
+Performing such a task is equivalent to check up the current node’s \acs{arp} table for the presence of \texttt{listener} entries and identifying the \acs{mac} addresses and ports that lead to the destined listener.
+
+This method requires the constant \texttt{MAC\_ADDRESS\_LEN} to be defined comporting the value $6$, relative to its $6$ bytes of length.
+
+\paragraph{With IPv4 addresses as listener identifier}
+
+Using \acs{ipv4} addresses as listener identifier, then we need to check the available and defined routes in the current node towards the listener target. 
+
+Several routes could lead towards a listener within the context of \acs{ipv4} even if the current operative system and its relative networking stack already states a single target facing such a direction. Within a networking stack, in what matters to the context of routing procedures, the available routes could be multiple with different set preferences. If there are multiple routes with the same specificity (with the same listener’s network target), the system pick the record with the lowest administrative distance. Then, within the routing protocol and specific route, in case of a tie, the route with the lowest metric will be preferred.
+
+In this case we want all the available routes to be listed and their next-hops to be retrieved as the result of the \texttt{get\_connections\_to} function.
+
+\begin{minted}{cpp}
+uint8[IP4_ADDRESS_LEN]* get_connections_to(uint8[IP4_ADDRESS_LEN] listener);
+\end{minted}
+
+This function requires the constant \texttt{IP4\_ADDRESS\_LEN} to be defined comporting the value $4$, relative to its $4$ bytes of length.
+
+\paragraph{With IPv6 addresses as listener identifier}
+
+Using \acs{ipv6} addresses as listener identifier, then we need to check the available and defined routes in the current node towards the listener target. 
+
+Several routes could lead towards a listener within the context of \acs{ipv6} even if the current operative system and its relative networking stack already states a single target facing such a direction. Within a networking stack, in what matters to the context of routing procedures, the available routes could be multiple with different set preferences. If there are multiple routes with the same specificity (with the same listener’s network target), the system pick the record with the lowest administrative distance. Then, within the routing protocol and specific route, in case of a tie, the route with the lowest metric will be preferred.
+
+In this case we want all the available routes to be listed and their next-hops to be retrieved as the result of the \texttt{get\_connections\_to} function.
+
+\begin{minted}{cpp}
+uint8[IP6_ADDRESS_LEN]* get_connections_to(uint8[IP6_ADDRESS_LEN] listener);
+\end{minted}
+
+This function requires the constant \texttt{IP6\_ADDRESS\_LEN} to be defined comporting the value $16$, relative to its $16$ bytes of length.
+
+\paragraph{With DDS' RTPS Entity GUIDs as listener identifier}
+
+\review{TODO this paragraph.}
+
+\subsubsection{The connections\_cardinal() operation}
+
+\review{TODO}
+
+\subsubsection{The parse\_as\_message\_header() operation}
+
+\review{TODO}
+
+\subsubsection{The parse\_as\_message\_type() operation}
+
+\review{TODO}
+
+\subsubsection{The parse\_as\_message\_uuid() operation}
+
+\review{TODO}
+
+\subsubsection{The Process() private constructor}
+
+This constructor is a private function of a \dmprocess{} class that enables to initialize the \dmprocess{} singleton object with some pre-configurations. Do not use this constructor to create new objects of \dmprocess{} as this is a singleton class.
+
+To retrieve an instance of a \dmprocess{} (only one instance is created), refrain from using this constructor and use the \dmprocess{}::\texttt{get\_instance()} operation instead.

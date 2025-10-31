@@ -1,0 +1,15 @@
+%% Rank Data Model (Resources), v0.1.0 rev.A, December 2023
+
+classDiagram
+class Store {
+	<<map>>
+	+UUIDv4 handler_uuid : keys
+	+Handler handlers : values
+}
+
+class Handler
+
+class Process
+
+Process *-- Store
+Store *-- Handler

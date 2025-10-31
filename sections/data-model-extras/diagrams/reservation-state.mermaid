@@ -1,0 +1,16 @@
+%% Rank Data Model (ReservationState), v0.1.0 rev.A, December 2023
+
+classDiagram
+
+class Reservation
+
+class ReservationState {
+	<<enumeration>>
+	CREATED
+	VIRTUALLY_PRE_RESERVED
+	PRE_RESERVED
+	RESERVED
+	CLEARED
+}
+
+Reservation *-- ReservationState

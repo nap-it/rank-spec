@@ -1,0 +1,46 @@
+BID bid_message = dynamic_cast<BID>(message);   // %beginning of \algbranch{D} from \algaitem{A7}%
+
+bool wait_for_all_bids = timer_reached_AUCT_timeout();  // %\algditem{D1} and \algditem{D9}%
+while (!wait_for_all_bids || !all_bids_received) {} // %\algditem{D1} and \algditem{D9}%
+
+std::set<BID> bids = all_received_bids();   // %\algditem{D1}%
+
+if (bids.size() == 0) { // %\algditem{D2}%
+	REF ref = REF();
+	send(mar_message.source_address(), ref);   // %\algditem{D10}%
+	state = HandlerState::CLOSED;
+	store.erase(uuid); // %\algditem{D14}%
+	stop();
+} else {    // %\algditem{D2}%
+	std::set<BID> minimum_bids = min_bids_set(bids);
+
+	if (minimum_bids.size() == 1) {    // %\algditem{D3}%
+		EAR ear = EAR(mar_message);
+		send(mar_message.source_address(), ear);  // %\algditem{D11}%
+		state = HandlerState::PRE_RESERVED;
+
+		bool reached = start_timer(EAR_TIMEOUT);  // %\algditem{D12}%
+		if (reached) {    // %\algditem{D13}%
+			store.erase(uuid);
+			state = HandlerState::CLOSED;
+		}
+
+		stop();
+	} else {   // %\algditem{D3}%
+		for (const auto& bid : minimum_bids) {
+			UUIDv4 new_uuid = UUIDv4();  // %\algditem{D4}%
+			translation_table.insert({new_uuid, uuid});  // %\algditem{D5}%
+			EAR ear = EAR(mar_message);
+			send(mar_message.source_address(), ear); // %\algditem{D6}%
+		}
+		state = HandlerState::PRE_RESERVED;
+
+		bool reached = start_timer(EAR_TIMEOUT);  // %\algditem{D7}%
+		if (reached) {    // %\algditem{D8}%
+			store.erase(uuid);
+			state = HandlerState::CLOSED;
+		}
+
+		stop();
+	}
+}

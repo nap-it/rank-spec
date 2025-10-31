@@ -1,0 +1,27 @@
+MAR mar_message = dynamic_cast<MAR>(message);   // %beginning of \algbranch{C} from \algaitem{A7}%
+
+state = HandlerState::AUCTION_BIDDING;
+
+int* pos = available_for_performance(mar_message.payload(), 
+                                     mar_message.priority());   // %\algcitem{C1}%
+
+if (pos == null) {
+	BID bid = BID(0);
+	send(mar_message.source_address(), bid);   // %\algcitem{C7}%
+	state = HandlerState::CLOSED;
+	store.erase(uuid); // %\algcitem{C8}%
+	stop();
+} else {
+	int b = estimate_bid(mar_message.payload(), 
+                         mar_message.priority());   // %\algcitem{C2}%
+	BID bid = BID(b);
+	send(mar_message.source_address(), bid);    // %\algcitem{C3}%
+	state = HandlerState::PRE_RESERVED;
+	pre_reserve(*pos, mar_message.payload(), uuid);    // %\algcitem{C4}%
+	bool reached = start_timer(BID_TIMEOUT);   // %\algcitem{C5}%
+	if (reached) { // %\algcitem{C6}%
+		store.erase(uuid);
+		state = HandlerState::CLOSED;
+	}
+	stop();
+}

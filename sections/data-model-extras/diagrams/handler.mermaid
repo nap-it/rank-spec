@@ -1,0 +1,85 @@
+%% Rank Data Model (Handler), v0.1.0 rev.A, January 2024
+
+classDiagram 
+
+class Handler {
+    +Handler(Resources* resources, TranslationTable* translation_table, Mutex* translation_table_mutex, TimeoutHandler* timeout_handler, Store* store, Mutex* store_mutex, const UUIDv4& uuid)
+    +Handler(Resources* resources, TranslationTable* translation_table, Mutex* translation_table_mutex, TimeoutHandler* timeout_handler, Store* store, Mutex* store_mutex, const Header& header)
+    +Handler* execute()
+    +Handler* stop()
+    +bool is_running()
+    +UUIDv4 id()
+    +HandlerState state()
+    +Handler* handle(const Message& message)
+    +bool is_me(uint8_t[4] ipv4_address)$
+    +bool is_me(uint8_t[6] mac_address)$
+    +bool is_me(uint8_t[16] ipv6_address)$
+    +void lifecycle()
+    +bool is_uuid_in_store(const UUIDv4& id)
+    +bool is_bid_in_store(const UUIDv4& id)
+    -bool running
+    -unsigned int waiting_time = 1000
+    -Thread thread
+    -UUIDv4 uuid
+    -Message* message
+    -HandlerState state
+    -Resources* resources
+    -Reservation* reservation
+    -TimeoutHandler* timeout_handler
+    -TranslationTable* translation_table
+    -Mutex* translation_table_locker
+    -BidSet bids
+    -Mutex bids_locker
+    -Store* store
+    -Mutex* store_locker
+    +Reservation* associated_reservation()
+    +void produce_reservation(const RequestingCapabilities& capabilities, unsigned int8 priority, vector<unsigned int8> listener)
+    +const UUIDv4& create_translation(const UUIDv4& original)
+    +const UUIDv4& locate_original_of(const UUIDv4& translated)
+    +bool is_translation_table_empty_for(const UUIDv4& uuid)
+    +bool is_translation_table_empty()
+    +void new_bid(float bid, uint8_t[4] ipv4_address)
+    +void new_bid(float bid, uint8_t[6] mac_address)
+    +void new_bid(float bid, uint8_t[16] ipv6_address)
+    +void clear_bids()
+    +unsigned int bids_cardinal()
+    +set~ADDRESS~ min_bids()
+    +bool is_min_bid_unique(const set~ADDRESS~& targets)
+}  
+
+class HandlerState {
+    <<enumeration>>
+}
+
+class BidSet {
+    <<set>>
+}
+
+class Store {
+    <<map>>
+}
+
+class Resources {
+    <<singleton>>
+}
+
+class TranslationTable {
+    <<map>>
+}
+
+class TimeoutHandler {
+    <<singleton>>
+}
+
+class TimeoutHandlerSpec
+
+    Handler *.. Resources : has a pointer to
+    Handler *.. Reservation : has a pointer to
+    TimeoutHandlerSpec *.. Handler : has a pointer to
+    Handler *.. TimeoutHandler : has a pointer to
+    Handler *.. TranslationTable : has a pointer to
+
+	Store "1" *-- "*" Handler
+	Handler "1" *-- "1" HandlerState
+	Handler "1" *-- "1" Message
+    Handler "1" *-- "1" BidSet

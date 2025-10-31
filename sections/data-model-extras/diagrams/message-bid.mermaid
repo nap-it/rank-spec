@@ -1,0 +1,21 @@
+%% Rank Data Model (BID), v0.1.0 rev.A, January 2024
+
+classDiagram 
+
+class Message {
+    <<abstract>>
+}
+
+class BID {
+    +BID(const Header& header, float value)
+    +BID(const Header& header, const char* marshalled_data)
+    +float value()
+    -float value
+}
+
+Message <|-- EAR
+Message <|-- MAR
+Message <|-- BID
+Message <|-- ACC
+Message <|-- REF
+Message <|-- REP

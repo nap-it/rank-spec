@@ -1,0 +1,3 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{typedef}\PYG{+w}{ }\PYG{n}{std}\PYG{o}{::}\PYG{n}{map}\PYG{o}{\PYGZlt{}}\PYG{n}{UUIDv4}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{Handler}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{Store}\PYG{p}{;}
+\end{Verbatim}

@@ -1,0 +1,39 @@
+%% Rank Data Model (Reservation), v0.1.0 rev.C, December 2023
+
+classDiagram
+
+class Reservation {
+    +Reservation(const RequestingCapabilities& capabilities, unsigned int8 priority)
+    +Reservation(const Reservation& reservation)
+    +unsigned int8 priority()
+    +RequestingCapabilities requirements()
+    +ReservationState state()
+    +UUIDv4 uuid()
+    +Reservation* mark_listener(const vector<unsigned int8>& listener)
+    +bool operator<(const Reservation& reservation)
+    +bool operator==(const Reservation& reservation)
+    +void wait_for_sacrifice()
+    +void reserve()
+    +void pre_reserve()
+    +void unconsider()
+    +void replenish()
+    +void mark_pre_reserved()
+    +void mark_reserved()
+    -ReservationState state
+    -unsigned int8 priority
+    -RequestingCapabilities capabilities
+    -UUIDv4 uuid
+    -unsigned int8 listener_length
+    -unsigned int8* listener
+}
+
+class ReservationState {
+    <<enumeration>>
+}
+
+	Resources "1" *-- "*" Reservation
+	Reservation "1" *-- "1" ReservationState
+	Reservation "1" *-- "1" RequestingCapabilities
+
+    Handler *.. Resources : has a pointer to
+    Handler *.. Reservation : has a pointer to

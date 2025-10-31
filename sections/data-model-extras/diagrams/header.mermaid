@@ -1,0 +1,25 @@
+%% Rank Data Model (Header), v0.1.0 rev.A, January 2024
+
+classDiagram
+	class Header {
+		+Header(const MessageType& type)
+		+Header(const char* marshalled_data)
+		+size_t size()
+		+const char* marshall()
+        +unsigned int8 version()
+        +MessageType type()
+        +UUIDv4 uuid()
+		-uint8_t version
+		-MessageType type
+		-uint8_t reserved_field
+		-UUIDv4 uuid
+	}
+
+	class Message
+    
+	class MessageType {
+		<<enumeration>>
+	}
+
+	Message *-- Header
+	Header *-- MessageType

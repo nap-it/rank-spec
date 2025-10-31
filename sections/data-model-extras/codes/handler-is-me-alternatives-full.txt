@@ -1,0 +1,11 @@
+bool is_me(uint8_t[4] ipv4_address) {
+	return my_ipv4_from_os() == ipv4_address;
+}
+
+bool is_me(uint8_t[6] mac_address) {
+	return my_mac_from_os() == mac_address;
+}
+
+bool is_me(uint8_t[16] ipv6_address) {
+	return my_ipv6_from_os() == ipv6_address;
+}

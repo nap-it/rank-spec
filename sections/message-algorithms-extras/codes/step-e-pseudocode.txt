@@ -1,0 +1,15 @@
+ACC acc_message = dynamic_cast<ACC>(message);   // %beginning of \algbranch{E} from \algaitem{A7}%
+
+mark_reserved(store, acc_message.uuid());   // %\algeitem{E1}%
+
+if (translation_table.contains(acc_message.uuid())) {   // %\algeitem{E2}%
+	ACC acc = ACC(translation_table.at(acc_message.uuid()));
+	send(node_to_talker.address(), acc);   // %\algeitem{E3}%
+	state = HandlerState::RESERVED;
+} else {    // %\algeitem{E2}%
+	ACC acc = ACC(uuid);
+	send(node_to_talker.address(), acc);   // %\algeitem{E5}%
+	state = HandlerState::RESERVED;
+}
+
+stop(); // %\algeitem{E4} or \algeitem{E6}%

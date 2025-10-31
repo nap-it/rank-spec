@@ -1,0 +1,18 @@
+%% Rank Data Model (TimeoutTable), v0.1.0 rev.A, January 2024
+
+classDiagram
+
+class TimeoutTable {
+    <<map>>
+    +UUIDv4 handler_uuid : keys
+    +TimeoutHandlerSpec : values
+}
+
+class TimeoutHandler {
+    <<singleton>>
+}
+
+class TimeoutHandlerSpec
+
+TimeoutHandler *-- TimeoutTable
+TimeoutTable *-- TimeoutHandlerSpec

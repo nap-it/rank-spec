@@ -1,0 +1,7 @@
+bool is_bid_in_store(const UUIDv4& uuid) {
+	if (!store.contains(uuid)) {
+		return false;
+	} else {
+		return store.at(uuid).state() == HandlerState::PRE_RESERVED;
+	}
+}

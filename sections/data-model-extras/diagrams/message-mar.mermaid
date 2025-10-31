@@ -1,0 +1,35 @@
+%% Rank Data Model (MAR), v0.1.0 rev.C, January 2024
+
+classDiagram 
+
+class Message {
+    <<abstract>>
+}
+
+class MAR {
+    +MAR(const UUIDv4& uuid, uint8_t priority, uint8_t listener_length, uint8_t* listener, uint16_t payload_length, uint8_t* payload)
+    +MAR(const Header& header, uint8_t priority, uint8_t listener_length, uint8_t* listener, uint16_t payload_length, uint8_t* payload)
+    +MAR(const Header& header, const char* marshalled_data)
+    +RequestingCapabilities requirements()
+    -unsigned int8 expand_listener_length(uint8_t length)
+    +unsigned int8 priority()
+    +unsigned int8 listener_length()
+    +unsigned int8 reserved()
+    +unsigned int8* listener()
+    +unsigned int16 payload_length()
+    +unsigned int8* payload()
+    -unsigned int8 priority
+    -unsigned int8 listener_length
+    -unsigned int8 reserved
+    -unsigned int8* listener
+    -unsigned int16 payload_length
+    -unsigned int8* payload
+}
+
+
+Message <|-- EAR
+Message <|-- MAR
+Message <|-- BID
+Message <|-- ACC
+Message <|-- REF
+Message <|-- REP

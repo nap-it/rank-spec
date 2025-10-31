@@ -1,0 +1,21 @@
+\section{Timeout Definitions} \label{sec:timeouts}
+
+Across the Rank protocol there are several process points where timeouts are to be applied in order to prevent processing to be stuck at a given state.
+
+From the description of the Rank’s algorithm in §§3-5, the following timeouts exist:
+
+\begin{enumerate}
+    \item \texttt{EAR\_timeout}, as a timeout value to control an EAR message reception;
+    \item \texttt{MAR\_timeout}, as a timeout value to control a MAR message answer reception;
+    \item \texttt{BID\_timeout}, as a timeout value to control the reception of a BID acceptation;
+    \item \texttt{AUCT\_timeout}, as a timeout value to wait for all bids after a MAR transmission;
+    \item \texttt{REP\_timeout}, as a timeout value to control a REF message reception.
+\end{enumerate}
+
+The timeouts mostly protect the Rank protocol execution from reaching a locking point. The most started timeout from the list of available possibilities is the EAR timeout, which is started every time an EAR message is sent towards a node. As a corollary to this, the performant node keeps currently waiting for an ACC or a REF message that will conclude a new stage for the current request UUID. This timeout needs to be the largest of them all and its value should be changed according to the average number of hops a given node’s sent message has to perform until reaching the designated destination.
+
+Following, the MAR timeout is another that will happen less times than the EAR’s, but close to the most of times. This happens since its execution will be done each time two or more nodes shows up to be valid paths to reach a given listener designated as the destination to a stream or reservation request. This being, as soon as a MAR message is sent to such a destinations a MAR timeout is started to clear issues on the making of the MAR messages and the sending of such messages to the destinations. After this period an AUCT timeout is started, in which its length must depend (not linearly) on the number of communicated nodes, to the MAR’s origin node to wait for answers on the bids provided by the communicated nodes. This is the process stated in D.2.
+
+From the other side, at the node that receives a MAR message, now its the time to estimate a bid and send it to the origin of the MAR message node. After such a process it is critical to wait for an ACC message to accept the bid. In this period the bidding nodes must start a BID timeout (as stated in C.1.2.4) in order to wait for an ACC message to come, approving such a bid and pre-reservation done under the id of UUID. As no REF message is expected to be sent when a bid is not accepted (although implementations are opened to do so, if intended), the timeout have a crucial task of deleting this record if expired, deleting the pre-reservation in the process.
+
+Ending, there is only one timeout to refer, being the most drastic one: the REP timeout. The replenish timeout is a wait-for-REF message timeout that a node should execute to delete their own record of a given UUID and send REF towards the direction of its late talker.

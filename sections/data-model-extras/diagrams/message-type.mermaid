@@ -1,0 +1,18 @@
+%% Rank Data Model (MessageType), v0.1.0 rev.A, December 2023
+
+classDiagram
+	class Message
+	class Header 
+	
+	class MessageType {
+		<<enumeration>>
+		EAR = 0
+		MAR = 1
+		BID = 2
+		ACC = 3
+		REF = 4
+		REP = 5
+	}
+
+	Message *-- Header
+	Header *-- MessageType

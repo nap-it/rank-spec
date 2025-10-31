@@ -1,0 +1,262 @@
+\subsection{The Handler Model} \label{dm:handler}
+
+A \dmhandler{} is a structure representing a delegated part, from the main Rank process, whose responsibility is to handle and manage a given message received in a node. 
+
+Figure~\ref{fig:data-model-handler-main} depicts the class diagram describing the concept of a Rank's \dmhandler{} class.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{sections/data-model-extras/figs/handler-main.png}
+    \caption{The class diagram for the \dmhandler{} structure.}
+    \label{fig:data-model-handler-main}
+\end{figure}
+
+Independently on the type of message, this is part of a delegate system with which Rank do not exclusively spend too much time on dealing with specific requests, but leverages its handling to proper parts in logic.
+
+A \dmhandler{} is then composed by an eternal part made out of a thread and of self-contained controller methods, and by a set of attributes listed as follows:
+
+\begin{table}
+\caption{Rank's \texttt{Handler} Attributes}
+\label{tab:dm-handler-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{uuid} & \texttt{UUIDv4} & \Acs{uuid} identifying the current session that generated this handler object. \\\midrule
+\texttt{message} & \texttt{\dmmessage{}} & Current message being parsed (last received message). \\\midrule
+\texttt{state} & \texttt{\dmhandlerstate{}} & Current state of this handler. \\\midrule
+\texttt{resources} & \texttt{\dmresources{}*} & Pointer to the shared \dmresources{} instance. \\\midrule
+\texttt{reservation} & \texttt{\dmreservation{}*} & Pointer to the \dmreservation{} made, if applicable; otherwise \texttt{nullptr}. \\\midrule
+\texttt{timeout\_handler} & \texttt{\dmtimeouthandler{}*} & Pointer to the \dmtimeouthandler{} instance. \\\midrule
+\texttt{translation\_table} & \texttt{\dmtranslationtable{}*} & Pointer to the \dmtranslationtable{} instance. \\\midrule
+\texttt{bids} & \texttt{\dmbidset{}} & Set of bids represented by a \dmbidset{} object. \\\midrule
+\texttt{bids\_locker} & \texttt{Mutex} & Mutual exclusion control variable to control accesses to \texttt{bids}. \\\midrule
+\texttt{thread} & \texttt{Thread} & Main threading mechanism. \\\midrule
+\texttt{waiting\_time} & \texttt{unsigned int} & Main threading mechanism sampling rate (default of \qty{1000}{\ms}) \\\midrule
+\texttt{running} & \texttt{bool} & Flag if main threading mechanism is running. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{Handler} Operations}
+\label{tab:dm-handler-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{id} & \texttt{<return value>} & \texttt{UUIDv4} \\\midrule
+\texttt{state} & \texttt{<return value>} & \texttt{\dmhandlerstate{}} \\\midrule
+\texttt{handle} & \texttt{<return value>} & \texttt{\dmhandler{}*} \\
+\texttt{} & \texttt{message} & \texttt{const \dmmessage{}\&} \\\midrule
+\texttt{associated\_reservation} & \texttt{<return value>} & \texttt{\dmreservation{}*} \\\midrule
+\texttt{produce\_reservation} & \texttt{<return value>} & \texttt{\dmreservation{}} \\
+\texttt{} & \texttt{capabilities} & \texttt{const vector<\dmrequestingcapabilities{}>\&} \\
+\texttt{} & \texttt{priority} & \texttt{unsigned int8} \\
+\texttt{} & \texttt{listener} & \texttt{const vector<unsigned int8>\&} \\\midrule
+\texttt{create\_translation} & \texttt{<return value>} & \texttt{const UUID\&} \\
+\texttt{} & \texttt{original} & \texttt{const UUID\&} \\\midrule
+\texttt{is\_translation\_table\_empty\_for} & \texttt{<return value>} & \texttt{bool} \\
+\texttt{} & \texttt{uuid} & \texttt{const UUID\&} \\\midrule
+
+\texttt{locate\_original\_of} & \texttt{<return value>} & \texttt{const UUIDv4\&} \\
+\texttt{} & \texttt{translated} & \texttt{const UUIDv4\&} \\\midrule
+
+\texttt{new\_bid} & \texttt{<return value>} & \texttt{void} \\
+\texttt{} & \texttt{bid} & \texttt{double} \\
+\texttt{} & \texttt{ipv4\_address} & \texttt{unsigned int8[4]} \\\midrule
+
+\texttt{new\_bid} & \texttt{<return value>} & \texttt{void} \\
+\texttt{} & \texttt{bid} & \texttt{double} \\
+\texttt{} & \texttt{mac\_address} & \texttt{unsigned int8[6]} \\\midrule
+
+\texttt{new\_bid} & \texttt{<return value>} & \texttt{void} \\
+\texttt{} & \texttt{bid} & \texttt{double} \\
+\texttt{} & \texttt{ipv6\_address} & \texttt{unsigned int8[16]} \\\midrule
+
+\texttt{clear\_bids} & \texttt{<return value>} & \texttt{void} \\\midrule
+
+\texttt{bids\_cardinal} & \texttt{<return value>} & \texttt{unsigned int} \\\midrule
+
+\texttt{min\_bids} & \texttt{<return value>} & \texttt{set<ADDRESS>} \\\midrule
+
+\texttt{is\_min\_bid\_unique} & \texttt{<return value>} & \texttt{bool} \\
+\texttt{} & \texttt{targets} & \texttt{const set<ADDRESS>\&} \\\midrule
+
+\texttt{lifecycle} & \texttt{<return value>} & \texttt{void} \\\midrule
+\texttt{execute} & \texttt{<return value>} & \texttt{\dmhandler{}*} \\\midrule
+\texttt{stop} & \texttt{<return value>} & \texttt{\dmhandler{}*} \\\midrule
+\texttt{is\_running} & \texttt{<return value>} & \texttt{bool} \\\midrule
+\texttt{Handler} & \texttt{<constructor>} & \texttt{\dmhandler{}} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+The following sub clauses provide details on the structures and operations:
+
+\subsubsection{The HandlerState Enumeration} \label{dm:handlerstate}
+
+This name represents an enumeration on the state machine built to match the current status of an \dmhandler{}. 
+
+Figure~\ref{fig:data-model-handlerstate-main} depicts the \dmhandlerstate{} class diagram.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.2\linewidth]{sections/data-model-extras/figs/handlerstate-main.png}
+    \caption{The class diagram for the \dmhandlerstate{} structure.}
+    \label{fig:data-model-handlerstate-main}
+\end{figure}
+
+The states are as follows:
+
+\begin{enumerate}
+    \item \texttt{READY}: the \dmhandler{} is being initialized;
+    \item \texttt{PRESENTING}: the \dmhandler{} is currently being presented to a newly-created request;
+    \item \texttt{AUCTION\_BIDDING}: the \dmhandler{} is now presenting a bid offer after a \ac{mar} request;
+    \item \texttt{AUCTION\_WAITING}: the \dmhandler{} is now waiting for bids from all other candidates;
+    \item \texttt{ASSESSING}: the \dmhandler{} is now assessing a set of requirements in itself;
+    \item \texttt{PRE\_RESERVED}: the \dmhandler{} has all ready and waits for an \ac{acc} to reserve or \ac{ref} to delete a pre-reservation;
+    \item \texttt{RESERVED}: the \dmhandler{} have concluded the reservation procedures and the resources are allocated;
+    \item \texttt{REPLENISHING}: the \dmhandler{} was commanded to restore the reservation and replenish all its allocated resources;
+    \item \texttt{CLOSED}: the \dmhandler{} has completed everything with this \ac{uuid} and will cease functions and destroy itself.
+\end{enumerate}
+
+Depicted, in figure~\ref{fig:data-model-handlerstate-fsm} one can analyze its finite state machine.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.85\linewidth]{sections/data-model-extras/figs/handlerstate-fsm.png}
+    \caption{The finite state machine of the \dmhandlerstate{} structure.}
+    \label{fig:data-model-handlerstate-fsm}
+\end{figure}
+
+\subsubsection{The BidSet Set} \label{dm:bidset}
+
+\review{TODO}
+
+\subsubsection{The id() operation}
+
+This operation retrieves the \ac{uuid} of its associated \dmhandler{} object. 
+
+The return value of this operation is always successful and represents a \ac{uuid} value. No error should be thrown from this operation.
+
+\subsubsection{The state() operation}
+
+This operation retrieves the state, as a \dmhandlerstate{} enumeration value, of the current \dmhandler{} object. 
+
+The return value of this operation is always successful and represents a state for the associated handler. No error should be thrown from this operation.
+
+\subsubsection{The handle() operation}
+
+This operation starts a new \dmhandler{} object given a new received \texttt{message}, already pre-processed by the \dmmessage{}'s marshalling functions. As soon as an \dmhandler{} object is created, then this method should be called in order to properly connect a message into the main data structure and \texttt{message} attribute.
+
+This method provides a \textbf{monadic} expression, so that one could simply append new functions to the output of this method in order to keep performing tasks with the object where the execution is held.
+
+As so, the return value of this operation carries a pointer to a \dmhandler{} object at all times. No \texttt{nullptr} will be returned or error will be thrown at the end or during this execution. 
+
+In case some message is badly created and assigned as an argument to this method, this method's contract must be considered as violated and the execution should end with an \textbf{assertion error}.
+
+\subsubsection{The is\_me() operation \review{TODO Move this to utilities/identity}}
+
+This method intends to analyze if a given argument set is equivalent to the performant node’s identification. The signature is as follows:
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/data-model-extras/codes/handler-is-me-alternatives.txt}
+
+Currently the listener and other nodes can only be identified with \acs{ipv4}, \acs{mac}, or \acs{ipv6} addresses (not to be confused with \acsp{uuid} which identifies streams/requests/handlers). For this reason this method needs some overload to accept different lengths for the addresses.
+
+Essentially, each version of this method should be able to check if the retrieved identification address matches with the equivalent for the current performant node, return \texttt{true} if so; \texttt{false} otherwise.
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/data-model-extras/codes/handler-is-me-alternatives-full.txt}
+
+As this execution does not need any value from a given \dmhandler{} object, the method could be set as a class method rather than an object method, being defined as a static method. 
+
+The return value of this operation is always successful and represents a boolean value of \texttt{true} or \texttt{false} for the identity check of the current device. No error should be thrown during the execution of this method.
+
+\subsubsection{The associated\_reservation() operation}
+
+This operation retrieves the current associated \dmreservation{} object saved as an attribute and registered with the current \dmhandler{}'s object \ac{uuid}. 
+
+The return value of this operation is a pointer to the associated \dmreservation{} object when such a reservation object exists, but it can also be returned the value of \texttt{nullptr} if the current associated reservation was not yet created or ceased to exist. During the execution of this method no error should be thrown.
+
+\subsubsection{The produce\_reservation() operation}
+
+This operation creates a \dmreservation{} object considering a list of \dmrequestingcapabilities{} references and returns such an object. This method does not switch the handler's state and initiates the reservation state as \dmreservationstate{}::\texttt{CREATED}. This method also does not give this reservation as input to the \dmresources{} instance, as this is a mere dry-run until other mechanism portion performs such a connection.
+
+The input for this method could be gathered from a \dmmessage{}'s object associated \texttt{unmarshal()} operation (which gives out the list of requirements in a non-unmarshalled message), or from a \dmmessage{}'s object associated \texttt{requested\_capabilities()} operation. Note that the latter method throws an exception if the message type does not confer with a type containing a list of requirements.
+
+The return value of this operation is, in case of success, a \dmreservation{} object with an initialized state value of \dmreservationstate{}::\texttt{CREATED}; otherwise, an error is thrown if the list of requirements is given as an empty list.
+
+\subsubsection{The create\_translation() operation} 
+
+In the case a \dmhandler{} object needs to duplicate a session message through more than one connection towards one or multiple listeners, then this method snaps into place. This operation allows a session to be re-identified with a new \acs{uuid}, while keeping the record of its original identification. 
+
+This method will generate a new identity and will insert the matching $\left(\ac{ulate_sym}, \ac{unew_sym}\right)$ pair within the \dmtranslationtable{}.
+
+The return value of this operation is always the new \acs{uuid} \ac{ulate_sym}. This method does not throw any error during or ending its execution.
+
+\subsubsection{The is\_translation\_table\_empty\_for() operation}
+
+This operation gives out a boolean value correctly identifying the non-occurrence of at least a record in the \dmtranslationtable{} carrying an original \acs{uuid}. If no \acs{uuid} is found, then the operation will retrieve a value of \texttt{true}; otherwise it will return \texttt{false}.
+
+The return value of this method will always be successful, as it no error is expected to be thrown during or at the end of the execution of this operation.
+
+\subsubsection{The locate\_original\_of() operation}
+
+\review{TODO}
+
+\subsubsection{The new\_bid() operation}
+
+This operation is responsible to save a new incoming bid from a neighbor node. This saving is done considering its bidding value as a double-typed \texttt{bid} argument, and an identifying origin \texttt{ADDRESS} which could be an \ac{ipv4}, \ac{mac}, or \ac{ipv6} address. For this reason three alternatives co-exist to save a new bid into the set of bids in the \dmhandler{} object's attribute \texttt{bids}.
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/data-model-extras/codes/handler-new-bid-alternatives.txt}
+
+As bids are received in a non-synchronized fashion, it is critical that a synchronization-targeted mutual exclusion control variable is manipulated to guard the accesses on reading and writing into the \texttt{bids} attribute. For this reason the \texttt{bids\_locker} should be controlled by a lock-guarding clause.
+
+\subsubsection{The clear\_bids() operation}
+
+\review{TODO}
+
+\subsubsection{The bids\_cardinal() operation}
+
+\review{TODO}
+
+\subsubsection{The min\_bids() operation}
+
+\review{TODO}
+
+\subsubsection{The is\_min\_bid\_unique() operation}
+
+\review{TODO}
+
+\subsubsection{The lifecycle() operation}
+
+This method is a protected method of the \dmhandler{} class representing the main threading function to be executed which matches with the lifecycle of the held thread in the \texttt{thread} attribute.
+
+This operation must contain a infinite loop, timely-controlled by a sleeping mechanism that allow the thread to work on periods from \texttt{waiting\_time} milliseconds. The loop must be able to be controlled via the \texttt{running} conditional which happens to be the proper attribute for the \dmhandler{} objects. In a general perspective, the method should have a similar skeleton to the following pseudo-code:
+
+\inputminted[tabsize=2, obeytabs, fontsize=\small, escapeinside=\%\%]{c++}{sections/data-model-extras/codes/lifecycle-skeleton.txt}
+
+\subsubsection{The execute() operation}
+
+This operation allows the main \dmhandler{} object's thread to be started, performing the execution of the \texttt{lifecycle()} operation. To do so, this method turns the \texttt{running} flag to \texttt{true} and starts the \texttt{thread} attribute.
+
+The return value of this operation is the instance itself of the running \dmhandler{} object, with a running threading mechanism.
+
+If an already running \dmhandler{} object received a new request to start, then no action is performed and no error will be thrown.
+
+\subsubsection{The stop() operation}
+
+This operation allows the main \dmhandler{} object's thread to be stopped, switching the \texttt{lifecycle()} operation's conditional \texttt{running} to \texttt{false}, thus killing the main thread of the object.
+
+The return value of this operation is the instance itself of the running \dmhandler{} object, with a stopped threading mechanism.
+
+If an already stopped \dmhandler{} object receives a new request to stop, then no action is performed, so do not expect any error.
+
+\subsubsection{The is\_running() operation}
+
+This operation retrieves \texttt{true} if the inner \dmhandler{} object's thread is running; otherwise it retrieves \texttt{false}.
+
+The return value of this method is always successful, thus no error is thrown at all times.
+
+\subsubsection{The Handler public constructor}
+
+In order to create a new \dmhandler{} object one must use the \dmhandler{} public constructor. This function creates a new object with a \dmhandlerstate{}::\texttt{READY} state already set. 
+
+The execution of the constructor does not automatically start any of the threading components of itself. You are still required to instruct the system to \texttt{execute()} the \dmhandler{}'s object to start its thread's lifecycle operation.
+

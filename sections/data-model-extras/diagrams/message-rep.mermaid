@@ -1,0 +1,26 @@
+%% Rank Data Model (REP), v0.1.0 rev.A, January 2024
+
+classDiagram 
+
+class Message {
+    <<abstract>>
+}
+
+class REP {
+    +REP(const Header& header, uint8_t listener_length, uint8_t* listener)
+    +REP(const Header& header, const char* marshalled_data)
+    -unsigned int8 expand_listener_length(uint8_t length)
+    +unsigned int8 listener_length()
+    +unsigned int8 reserved()
+    +unsigned int8* listener()
+    -unsigned int8 listener_length
+    -unsigned int8 reserved
+    -unsigned int8* listener
+}
+
+Message <|-- EAR
+Message <|-- MAR
+Message <|-- BID
+Message <|-- ACC
+Message <|-- REF
+Message <|-- REP

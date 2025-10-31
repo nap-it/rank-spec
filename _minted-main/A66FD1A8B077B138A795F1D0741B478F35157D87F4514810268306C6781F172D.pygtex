@@ -1,0 +1,17 @@
+\begin{Verbatim}[commandchars=\\\{\},codes={\catcode`\$=3\catcode`\^=7\catcode`\_=8\relax}]
+\PYG{n}{ACC}\PYG{+w}{ }\PYG{n}{acc\PYGZus{}message}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{k}{dynamic\PYGZus{}cast}\PYG{o}{\PYGZlt{}}\PYG{n}{ACC}\PYG{o}{\PYGZgt{}}\PYG{p}{(}\PYG{n}{message}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// beginning of \algbranch{E} from \algaitem{A7}}
+
+\PYG{n}{mark\PYGZus{}reserved}\PYG{p}{(}\PYG{n}{store}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{acc\PYGZus{}message}\PYG{p}{.}\PYG{n}{uuid}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// \algeitem{E1}}
+
+\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{translation\PYGZus{}table}\PYG{p}{.}\PYG{n}{contains}\PYG{p}{(}\PYG{n}{acc\PYGZus{}message}\PYG{p}{.}\PYG{n}{uuid}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}\PYG{p}{)}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{   }\PYG{c+c1}{// \algeitem{E2}}
+\PYG{+w}{	}\PYG{n}{ACC}\PYG{+w}{ }\PYG{n}{acc}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{ACC}\PYG{p}{(}\PYG{n}{translation\PYGZus{}table}\PYG{p}{.}\PYG{n}{at}\PYG{p}{(}\PYG{n}{acc\PYGZus{}message}\PYG{p}{.}\PYG{n}{uuid}\PYG{p}{(}\PYG{p}{)}\PYG{p}{)}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{	}\PYG{n}{send}\PYG{p}{(}\PYG{n}{node\PYGZus{}to\PYGZus{}talker}\PYG{p}{.}\PYG{n}{address}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{acc}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// \algeitem{E3}}
+\PYG{+w}{	}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{RESERVED}\PYG{p}{;}
+\PYG{p}{\PYGZcb{}}\PYG{+w}{ }\PYG{k}{else}\PYG{+w}{ }\PYG{p}{\PYGZob{}}\PYG{+w}{    }\PYG{c+c1}{// \algeitem{E2}}
+\PYG{+w}{	}\PYG{n}{ACC}\PYG{+w}{ }\PYG{n}{acc}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{ACC}\PYG{p}{(}\PYG{n}{uuid}\PYG{p}{)}\PYG{p}{;}
+\PYG{+w}{	}\PYG{n}{send}\PYG{p}{(}\PYG{n}{node\PYGZus{}to\PYGZus{}talker}\PYG{p}{.}\PYG{n}{address}\PYG{p}{(}\PYG{p}{)}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{acc}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{   }\PYG{c+c1}{// \algeitem{E5}}
+\PYG{+w}{	}\PYG{n}{state}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{HandlerState}\PYG{o}{:}\PYG{o}{:}\PYG{n}{RESERVED}\PYG{p}{;}
+\PYG{p}{\PYGZcb{}}
+
+\PYG{n}{stop}\PYG{p}{(}\PYG{p}{)}\PYG{p}{;}\PYG{+w}{ }\PYG{c+c1}{// \algeitem{E4} or \algeitem{E6}}
+\end{Verbatim}

@@ -1,0 +1,117 @@
+\subsection{The Capabilities Interface} \label{dm:capabilities}
+
+As Rank is a resource allocation protocol that estimates the availability of the performant node to perform a given service, there must be a way to describe such required capabilities and the current capabilities of the performant node. As both structures are different, a standardization must be done in order that both capabilities are capable of being compared.
+
+With that in mind the \dmcapabilities{} interface is introduced. Figure~\ref{fig:data-model-capabilities-main} depicts such a structure composition.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{sections/data-model-extras/figs/capabilities-main.png}
+    \caption{The class diagram for the \dmcapabilities{} structure.}
+    \label{fig:data-model-capabilities-main}
+\end{figure}
+
+\dmcapabilities{} are supposed to be capable to be both cross-compared and serialized in order to be easily transmitted and parsed. For this reason the base class must have first the comparison operator function \texttt{operator<()}, and then both serialize and deserialize methods \texttt{marshall()} and \texttt{unmarshall()}.  
+
+As an attribute, in the figure above an example of value is shown, as a \texttt{bandwidth} requirement. This value should be set as an optional data structure, as a capability may have the choice not to consider such item. Both \textit{getter} and \textit{setter} methods must be done in order to access control these data.
+
+\begin{table}
+\caption{Rank's \texttt{Capabilities} Attributes}
+\label{tab:dm-capabilities-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{items} & \texttt{map<\dmcapabilityitemtype{}, any>} & \review{TODO} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}
+\caption{Rank's \texttt{Capabilities} Operations}
+\label{tab:dm-capabilities-o}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Operation Name} & \textbf{Parameter List} & \textbf{Parameter Type} \\\midrule
+\texttt{produce\_yang} & \texttt{<return value>} & \texttt{json} \\\midrule
+\texttt{items} & \texttt{<return value>} & \texttt{map<\dmcapabilityitemtype{}, any>} \\\midrule
+\texttt{operator<} & \texttt{<return value>} & \texttt{bool} \\
+\texttt{} & \texttt{prototype} & \texttt{const Capabilities\&} \\\midrule
+\texttt{operator==} & \texttt{<return value>} & \texttt{bool} \\
+\texttt{} & \texttt{prototype} & \texttt{const Capabilities\&} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+The following sub clauses provide details on the structures and operations:
+
+\subsubsection{The CapabilityItemType Enumeration} \label{dm:capabilityitemtype}
+
+\review{TODO}
+
+\subsubsection{The CurrentCapabilities Structure} \label{dm:currentcapabilities}
+
+This structure represents the current capabilities of the performant node. This is a structure carrying information on both the current state for each considered variable to offer as a resource to services, and a maximum threshold to allocate for reservation.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{sections/data-model-extras/figs/currentcapabilities-main.png}
+    \caption{The class diagram for the \dmcurrentcapabilities{} structure.}
+    \label{fig:data-model-currentcapabilities-main}
+\end{figure}
+
+This structure is an attribute of a \dmresources{} singleton object, as the current resources of a performant node have a detailed set of capabilities, in which \dmcurrentcapabilities{} comes into place.
+
+The \dmcurrentcapabilities{} structure must follow the interface as designed in \dmcapabilities{}, so that it is complemented with both a comparison function \texttt{operator<()} and with serialize/deserialize methods of \texttt{marshall()}/\texttt{unmarshall()}. 
+
+Moreover, this structure has a large set of attributes that are to evolve during the development of Rank’s. In these attributes it is relevant not only to have the current values of a given capability (such as of bandwidth), but also a threshold value to determine the maximum value that is to be considered as available for resource allocation, to prevent starvation.
+
+A data structure able to register the presence of a value or its absence is critical to this task. For this reason, the \dmcurrentcapabilities{} structure must follow the optional attributes defined in \dmcapabilities{}, adding the thresholds to each defined variable.
+
+If a variable is not supported by a defined threshold value in \dmcurrentcapabilities{}, then a default value of 80\% the maximum value is defined as a fallback value.
+
+\begin{table}
+\caption{Rank's \texttt{CurrentCapabilities} Attributes}
+\label{tab:dm-currentcapabilities-a}
+\begin{tabularx}{\columnwidth}{llX}
+\toprule
+\textbf{Attribute} & \textbf{Type} & \textbf{Meaning} \\\midrule
+\texttt{} & \texttt{} &  \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{The RequestingCapabilities Structure} \label{dm:requestingcapabilities}
+
+Another child class structure from the interface \dmcapabilities{} is the \dmrequestingcapabilities{}. Differing from \dmcurrentcapabilities{} as this is the class to use when requesting for a list of requirements, the \dmrequestingcapabilities{} is the closest representation to the aforementioned list of requirements $R$ that a node requests to another in both \ac{ear} or \ac{mar} messages.
+
+Figure~\ref{fig:data-model-requestingcapabilities-main} shows up the class diagram of the \dmrequestingcapabilities{} class.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.4\linewidth]{sections/data-model-extras/figs/requestingcapabilities-main.png}
+    \caption{The class diagram for the \dmrequestingcapabilities{} structure.}
+    \label{fig:data-model-requestingcapabilities-main}
+\end{figure}
+
+As it happens with the \dmcurrentcapabilities{} structure, the \dmrequestingcapabilities{} also shares both methods for comparing capabilities and for serialize/deserialize byte chunks representing these objects.
+
+Moreover, a \dmrequestingcapabilities{} object is an object that is able to cherry-pick which available attributes from \dmcapabilities{} in order to identify first which are the ones being considered, then to apply them with a proper value.
+
+This data structure is always associated with a \dmreservation{} object, so that there is no need of accommodating a \ac{uuid} to it, only if a pointer is being considered as an attribute.
+
+\subsubsection{The produce\_yang() operation}
+
+\review{TODO}
+
+\subsubsection{The items() operation}
+
+\review{TODO}
+
+\subsubsection{The metrics getter operations}
+
+\review{TODO}
+
+\subsubsection{The metrics setter operations}
+
+\review{TODO}
+
+\subsubsection{The operator<() comparison operation}
+
+\review{TODO}
